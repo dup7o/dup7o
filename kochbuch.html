@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="de">
 <head>
@@ -143,23 +144,26 @@ footer{text-align:center;padding:20px;font-size:12px;color:var(--muted)}
       <p class="subtitle">Lieblingsrezepte sammeln und genießen</p>
     </div>
     <div class="header-actions">
-      <span id="syncBadge" class="category-tag">☁ Nicht verbunden</span>
-<button
-  type="button"
-  id="accountToggle"
-  class="account-toggle"
-  aria-label="Familienkonto öffnen"
-  aria-expanded="false"
-  title="Familienkonto"
->👤</button>
-<button class="secondary" onclick="window.location.href='index.html'">
-  ← Home
-</button>
-      <button id="shoppingNav" onclick="showShopping()">🛒 Einkaufsliste (0)</button>
-      <button class="secondary" onclick="exportData()">Export</button>
-      <button class="secondary" onclick="document.getElementById('importFile').click()">Import</button>
-      <input type="file" id="importFile" accept=".json,application/json" hidden onchange="importData(event)">
-    </div>
+<div class="header-actions">
+  <span id="syncBadge" class="category-tag">☁ Nicht verbunden</span>
+
+  <button id="shoppingNav" onclick="showShopping()">🛒 Einkaufsliste (0)</button>
+
+  <button class="secondary" onclick="exportData()">Export</button>
+
+  <button class="secondary" onclick="document.getElementById('importFile').click()">Import</button>
+
+  <input type="file" id="importFile" accept=".json,application/json" hidden onchange="importData(event)">
+
+  <button
+    type="button"
+    id="accountToggle"
+    class="account-toggle"
+    aria-label="Familienkonto öffnen"
+    aria-expanded="false"
+    title="Familienkonto"
+  >👤</button>
+</div>
   </div>
 </header>
 
@@ -998,7 +1002,10 @@ const firebaseConfig = {
   apiKey: "AIzaSyDn_-DwtyL-kR-vHZ-WeRavAJMbtUCEh14",
   authDomain: "kochbuch-b6605.firebaseapp.com",
   projectId: "kochbuch-b6605",
-  appId: "1:486702487405:web:fbbc09a40bbfad4dc56c64"
+  storageBucket: "kochbuch-b6605.firebasestorage.app",
+  messagingSenderId: "486702487405",
+  appId: "1:486702487405:web:fbbc09a40bbfad4dc56c64",
+  measurementId: "G-S0XXY1YVKF"
 };
 const FAMILY_ID = "kochbuch";
 
