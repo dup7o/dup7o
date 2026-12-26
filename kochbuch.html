@@ -103,6 +103,7 @@ footer{text-align:center;padding:20px;font-size:12px;color:var(--muted)}
       <p class="subtitle">Lieblingsrezepte sammeln und genießen</p>
     </div>
     <div class="header-actions">
+      <span id="syncBadge" class="category-tag">☁ Nicht verbunden</span>
 <button class="secondary" onclick="window.location.href='index.html'">
   ← Home
 </button>
@@ -115,6 +116,24 @@ footer{text-align:center;padding:20px;font-size:12px;color:var(--muted)}
 </header>
 
 <main>
+
+<section id="cloudSetupPanel" class="panel" style="max-width:760px;margin:20px auto">
+  <h2>Familien-Synchronisierung (kostenloser Spark-Tarif)</h2>
+  <p class="subtitle"><strong>Wichtig:</strong> Für diese Version kein Upgrade auf Blaze und kein Abrechnungskonto aktivieren. Fotos werden verkleinert direkt in Firestore gespeichert – nicht in Firebase Storage.</p>
+  <p class="subtitle">Melde dich mit deinem Familienkonto an. Alle freigegebenen Familienmitglieder verwenden dieselbe Familien-ID.</p>
+  <div id="cloudStatus" class="subtitle" role="status">Firebase wird vorbereitet …</div>
+  <div id="authArea" class="form-grid" style="margin-top:16px">
+    <div class="field"><label for="authEmail">E-Mail-Adresse</label><input id="authEmail" type="email" autocomplete="username" placeholder="name@example.com"></div>
+    <div class="field"><label for="authPassword">Passwort</label><input id="authPassword" type="password" autocomplete="current-password" placeholder="Mindestens 6 Zeichen"></div>
+    <div class="field full header-actions">
+      <button type="button" id="loginButton">Anmelden</button>
+      <button type="button" class="secondary" id="registerButton">Familienkonto erstellen</button>
+      <button type="button" class="secondary hidden" id="logoutButton">Abmelden</button>
+    </div>
+  </div>
+  <p class="subtitle">Hinweis: Nur E-Mail-Adressen, die du in den Firestore-Sicherheitsregeln freigibst, können auf die Familiendaten zugreifen.</p>
+</section>
+
 <section id="homeView">
   <div class="view-title"><h2>Meine Rezepte</h2><button onclick="openNewRecipe()">＋ Neues Rezept</button></div>
 
@@ -280,7 +299,7 @@ footer{text-align:center;padding:20px;font-size:12px;color:var(--muted)}
 </section>
 </main>
 
-<footer>Mein kleines Kochbuch · Deine Daten werden lokal in diesem Browser gespeichert.</footer>
+<footer>Mein kleines Kochbuch · Familien-Kochbuch · Synchronisierung über Firebase Firestore.</footer>
 
 <script>
 const RECIPE_KEY = "mein-kleines-kochbuch-v1";
@@ -384,10 +403,12 @@ function saveRecipes() {
   } catch {
     alert("Speichern nicht möglich. Der Browser-Speicher ist möglicherweise voll. Bitte verwende kleinere Fotos oder exportiere deine Daten.");
   }
+  if (window.kochbuchCloud?.ready) window.kochbuchCloud.saveRecipes(recipes);
 }
 function saveShoppingList() {
   try { localStorage.setItem(SHOPPING_KEY, JSON.stringify(shoppingList)); }
   catch { alert("Die Einkaufsliste konnte nicht gespeichert werden. Der Browser-Speicher ist möglicherweise voll."); }
+  if (window.kochbuchCloud?.ready) window.kochbuchCloud.saveShoppingList(shoppingList);
   updateShoppingNavigation();
 }
 function makeId() { return Date.now().toString(36) + Math.random().toString(36).slice(2,8); }
@@ -520,13 +541,25 @@ function previewPhoto(event) {
   reader.onload=()=>{
     const img=new Image();
     img.onload=()=>{
-      const maxSide=1200;
+      const maxSide=1000;
       const scale=Math.min(1,maxSide/Math.max(img.width,img.height));
       const canvas=document.createElement("canvas");
       canvas.width=Math.max(1,Math.round(img.width*scale));
       canvas.height=Math.max(1,Math.round(img.height*scale));
       canvas.getContext("2d").drawImage(img,0,0,canvas.width,canvas.height);
-      pendingPhotoData=canvas.toDataURL("image/jpeg",0.82);
+      let quality=0.72;
+      let encoded=canvas.toDataURL("image/jpeg",quality);
+      // Firestore documents are limited to 1 MiB. Keep a safety margin for recipe fields.
+      while (encoded.length > 720000 && quality > 0.30) {
+        quality-=0.08;
+        encoded=canvas.toDataURL("image/jpeg",quality);
+      }
+      if (encoded.length > 720000) {
+        alert("Das Foto ist auch nach der Verkleinerung zu groß. Bitte wähle ein kleineres Bild.");
+        pendingPhotoData="";
+      } else {
+        pendingPhotoData=encoded;
+      }
       renderPhotoPreview();
     };
     img.onerror=()=>alert("Das Bild konnte nicht gelesen werden.");
@@ -829,6 +862,219 @@ function importData(event) {
 updateShoppingNavigation();
 renderRecipes();
 updatePlantPointsPreview();
+
+// Firebase-Listener aktualisieren die vorhandenen Kochbuch-Ansichten.
+window.__getLocalRecipes = () => recipes;
+window.__getLocalShopping = () => shoppingList;
+window.__setCloudRecipes = function(items) {
+  recipes = items;
+  try { localStorage.setItem(RECIPE_KEY, JSON.stringify(recipes)); } catch {}
+  renderRecipes();
+  if (currentRecipeId) showRecipe(currentRecipeId);
+};
+window.__setCloudShopping = function(items) {
+  shoppingList = items;
+  try { localStorage.setItem(SHOPPING_KEY, JSON.stringify(shoppingList)); } catch {}
+  updateShoppingNavigation();
+  if (!document.getElementById("shoppingView").classList.contains("hidden")) renderShoppingList();
+};
+
 </script>
+
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/12.7.0/firebase-app.js";
+import {
+  getAuth, onAuthStateChanged, createUserWithEmailAndPassword,
+  signInWithEmailAndPassword, signOut
+} from "https://www.gstatic.com/firebasejs/12.7.0/firebase-auth.js";
+import {
+  getFirestore, collection, doc, onSnapshot, getDocs,
+  writeBatch
+} from "https://www.gstatic.com/firebasejs/12.7.0/firebase-firestore.js";
+
+/* Firebase-Konfiguration für das Familien-Kochbuch.
+   Keine Service-Account-Schlüssel oder privaten Passwörter hier eintragen. */
+const firebaseConfig = {
+  apiKey: "AIzaSyDn_-DwtyL-kR-vHZ-WeRavAJMbtUCEh14",
+  authDomain: "kochbuch-b6605.firebaseapp.com",
+  projectId: "kochbuch-b6605",
+  appId: "1:486702487405:web:fbbc09a40bbfad4dc56c64"
+};
+const FAMILY_ID = "kochbuch";
+
+const statusEl = document.getElementById("cloudStatus");
+const badgeEl = document.getElementById("syncBadge");
+const loginButton = document.getElementById("loginButton");
+const registerButton = document.getElementById("registerButton");
+const logoutButton = document.getElementById("logoutButton");
+const emailEl = document.getElementById("authEmail");
+const passwordEl = document.getElementById("authPassword");
+const configReady = Boolean(firebaseConfig.apiKey && firebaseConfig.authDomain &&
+                             firebaseConfig.projectId && firebaseConfig.appId && FAMILY_ID);
+
+function status(message, connected=false) {
+  statusEl.textContent = message;
+  badgeEl.textContent = connected ? "☁ Synchronisiert" : "☁ Nicht verbunden";
+  badgeEl.style.background = connected ? "#e8f0e5" : "";
+  badgeEl.style.color = connected ? "#426342" : "";
+}
+function setAuthButtons(user) {
+  loginButton.classList.toggle("hidden", !!user);
+  registerButton.classList.toggle("hidden", !!user);
+  logoutButton.classList.toggle("hidden", !user);
+  emailEl.disabled = !!user;
+  passwordEl.disabled = !!user;
+}
+
+if (!configReady) {
+  status("Bitte zuerst Firebase-Projektwerte und eine Familien-ID in diesem HTML eintragen. Bis dahin bleibt die lokale Speicherung aktiv.");
+} else {
+  try {
+    const app = initializeApp(firebaseConfig);
+    const auth = getAuth(app);
+    const db = getFirestore(app);
+    let stopRecipes = null;
+    let stopShopping = null;
+    let loadingRecipes = false;
+    let loadingShopping = false;
+
+    const recipesRef = collection(db, "families", FAMILY_ID, "recipes");
+    const shoppingRef = collection(db, "families", FAMILY_ID, "shoppingItems");
+
+    async function importLocalIfCloudIsEmpty(ref, localItems) {
+      const existing = await getDocs(ref);
+      if (!existing.empty || !Array.isArray(localItems) || localItems.length === 0) return false;
+      const batch = writeBatch(db);
+      localItems.forEach(item => {
+        if (item && item.id) batch.set(doc(ref, String(item.id)), item);
+      });
+      await batch.commit();
+      return true;
+    }
+
+    function beginSync(user) {
+      if (stopRecipes) stopRecipes();
+      if (stopShopping) stopShopping();
+      status("Angemeldet als " + user.email + " – Familien-Daten werden geladen …");
+
+      let firstRecipeSnapshot = true;
+      let firstShoppingSnapshot = true;
+
+      stopRecipes = onSnapshot(recipesRef, async snapshot => {
+        if (firstRecipeSnapshot) {
+          firstRecipeSnapshot = false;
+          if (snapshot.empty) {
+            try {
+              const local = window.__getLocalRecipes?.() || [];
+              if (local.length) {
+                loadingRecipes = true;
+                status("Deine vorhandenen Rezepte werden einmalig in die Familien-Cloud übertragen …");
+                await importLocalIfCloudIsEmpty(recipesRef, local);
+                return; // Der Listener erhält danach den Cloud-Stand.
+              }
+            } catch (error) {
+              status("Import der vorhandenen Rezepte fehlgeschlagen: " + error.message);
+            }
+          }
+        }
+        loadingRecipes = true;
+        window.__setCloudRecipes?.(snapshot.docs.map(d => d.data()));
+        loadingRecipes = false;
+        status("Familien-Kochbuch ist verbunden und synchronisiert.", true);
+      }, error => {
+        loadingRecipes = false;
+        status("Fehler beim Laden der Rezepte: " + error.message);
+      });
+
+      stopShopping = onSnapshot(shoppingRef, async snapshot => {
+        if (firstShoppingSnapshot) {
+          firstShoppingSnapshot = false;
+          if (snapshot.empty) {
+            try {
+              const local = window.__getLocalShopping?.() || [];
+              if (local.length) {
+                loadingShopping = true;
+                status("Deine vorhandene Einkaufsliste wird einmalig übertragen …");
+                await importLocalIfCloudIsEmpty(shoppingRef, local);
+                return;
+              }
+            } catch (error) {
+              status("Import der Einkaufsliste fehlgeschlagen: " + error.message);
+            }
+          }
+        }
+        loadingShopping = true;
+        window.__setCloudShopping?.(snapshot.docs.map(d => d.data()));
+        loadingShopping = false;
+        status("Familien-Kochbuch ist verbunden und synchronisiert.", true);
+      }, error => {
+        loadingShopping = false;
+        status("Fehler beim Laden der Einkaufsliste: " + error.message);
+      });
+    }
+
+    window.kochbuchCloud = {
+      ready: true,
+      async saveRecipes(items) {
+        if (!auth.currentUser || loadingRecipes) return;
+        try {
+          const batch = writeBatch(db);
+          const keep = new Set(items.map(item => item.id));
+          items.forEach(item => batch.set(doc(recipesRef, item.id), item));
+          // Remove cloud recipes deleted on this client.
+          const existing = await getDocs(recipesRef);
+          existing.docs.forEach(d => { if (!keep.has(d.id)) batch.delete(d.ref); });
+          await batch.commit();
+        } catch (error) {
+          status("Rezept-Synchronisierung fehlgeschlagen: " + error.message);
+        }
+      },
+      async saveShoppingList(items) {
+        if (!auth.currentUser || loadingShopping) return;
+        try {
+          const batch = writeBatch(db);
+          const keep = new Set(items.map(item => item.id));
+          items.forEach(item => batch.set(doc(shoppingRef, item.id), item));
+          const existing = await getDocs(shoppingRef);
+          existing.docs.forEach(d => { if (!keep.has(d.id)) batch.delete(d.ref); });
+          await batch.commit();
+        } catch (error) {
+          status("Einkaufslisten-Synchronisierung fehlgeschlagen: " + error.message);
+        }
+      }
+    };
+
+    loginButton.addEventListener("click", async () => {
+      try {
+        await signInWithEmailAndPassword(auth, emailEl.value.trim(), passwordEl.value);
+      } catch (error) { status("Anmeldung fehlgeschlagen: " + error.message); }
+    });
+    registerButton.addEventListener("click", async () => {
+      try {
+        await createUserWithEmailAndPassword(auth, emailEl.value.trim(), passwordEl.value);
+        status("Konto erstellt. Falls die Firestore-Regeln deine E-Mail noch nicht freigeben, ergänze sie dort als Familienmitglied.");
+      } catch (error) { status("Konto konnte nicht erstellt werden: " + error.message); }
+    });
+    logoutButton.addEventListener("click", async () => {
+      if (stopRecipes) stopRecipes();
+      if (stopShopping) stopShopping();
+      await signOut(auth);
+    });
+
+    onAuthStateChanged(auth, user => {
+      setAuthButtons(user);
+      if (user) beginSync(user);
+      else {
+        if (stopRecipes) stopRecipes();
+        if (stopShopping) stopShopping();
+        status("Bitte mit deinem Familienkonto anmelden.");
+      }
+    });
+  } catch (error) {
+    status("Firebase konnte nicht gestartet werden: " + error.message);
+  }
+}
+</script>
+
 </body>
 </html>
