@@ -1,0 +1,740 @@
+
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#080d19">
+<title>MARKTWERK – Das Finanzportal</title>
+<style>
+.home-logo{
+ font-size:27px;
+ font-weight:950;
+ letter-spacing:-.085em;
+ color:var(--text);
+ white-space:nowrap;
+ flex-shrink:0;
+}
+
+.home-logo span{
+ color:#83a2ff;
+}
+
+.home-logo:hover{
+ color:var(--text);
+}
+:root{
+ --bg:#080d19;--panel:#111c30;--panel2:#172641;
+ --blue:#527aff;--blue2:#91aaff;--text:#f4f7ff;
+ --muted:#9cacc7;--line:rgba(145,170,220,.15);
+ --green:#42d6a0;--red:#ff777e;--gold:#e8bd65;
+ --max:1320px;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth;scroll-padding-top:85px}
+body{background:var(--bg);color:var(--text);
+font-family:Inter,system-ui,-apple-system,"Segoe UI",sans-serif;line-height:1.6}
+a{color:inherit;text-decoration:none}
+button,input{font:inherit}
+.wrap{width:min(var(--max),calc(100% - 40px));margin:auto}
+header{position:sticky;top:0;z-index:50;background:#080d19ed;
+backdrop-filter:blur(18px);border-bottom:1px solid var(--line)}
+.nav{height:74px;display:flex;align-items:center;justify-content:space-between;gap:20px}
+.logo{font-size:27px;font-weight:950;letter-spacing:-2px}
+.logo span,.footer-logo span{color:var(--blue2)}
+.navlinks{display:flex;gap:22px;font-size:12px;color:var(--muted);font-weight:750}
+.navlinks a:hover{color:white}
+.nav-cta,.btn{border:0;border-radius:10px;padding:11px 16px;
+background:linear-gradient(135deg,#527aff,#2850e8);color:white;
+font-size:11px;font-weight:850;cursor:pointer}
+.hero{padding:75px 0 50px;text-align:center;
+background:radial-gradient(ellipse at 50% 0%,#315bea32,transparent 65%)}
+.eyebrow,.kicker{color:var(--blue2);font-size:10px;
+font-weight:900;letter-spacing:.17em;text-transform:uppercase}
+.eyebrow{display:inline-block;border:1px solid #7095ff50;
+background:#4169ff14;padding:7px 13px;border-radius:50px}
+h1{font-size:clamp(42px,7vw,76px);line-height:1.04;
+letter-spacing:-.065em;margin:23px 0 17px}
+.gradient{background:linear-gradient(100deg,#fff,#a9bdff,#5680ff);
+-webkit-background-clip:text;background-clip:text;color:transparent}
+.hero p{max-width:680px;margin:auto;color:var(--muted);font-size:15px}
+.hero-buttons{display:flex;justify-content:center;gap:12px;margin-top:27px;flex-wrap:wrap}
+.btn-secondary{background:#ffffff0b;border:1px solid var(--line)}
+.hero-meta{margin-top:24px;color:#8292b0;font-size:10px;letter-spacing:.12em}
+section{padding:53px 0}
+.section-head{display:flex;justify-content:space-between;align-items:end;
+gap:22px;margin-bottom:23px}
+.section-head h2{font-size:clamp(27px,4vw,38px);
+letter-spacing:-.045em;line-height:1.1;margin-top:7px}
+.section-head p{max-width:480px;color:var(--muted);font-size:12px}
+.panel{background:linear-gradient(145deg,#14223a,#0d1525 80%);
+border:1px solid var(--line);border-radius:16px;padding:19px;min-width:0}
+.panel h3{font-size:16px}
+.sub{font-size:11px;color:var(--muted);margin:3px 0 15px}
+.grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:17px}
+.grid3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+.grid4{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:13px}
+.tradingview-widget-container{width:100%;min-width:0}
+.widget{min-height:360px}
+.ticker{margin:0 0 25px}
+.stats-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:13px;margin:25px 0}
+.stat{background:#ffffff06;border:1px solid var(--line);
+border-radius:13px;padding:16px}
+.stat-label{font-size:10px;color:var(--muted);font-weight:750}
+.stat-value{font-size:21px;font-weight:900;margin-top:5px}
+.stat-desc{font-size:10px;color:var(--muted)}
+.asset-toolbar{display:flex;gap:12px;flex-wrap:wrap;margin-bottom:17px}
+.search{flex:1;min-width:210px;background:#0a1323;border:1px solid var(--line);
+color:white;padding:12px 15px;border-radius:10px;outline:none}
+.search:focus{border-color:var(--blue)}
+.filters{display:flex;gap:7px;flex-wrap:wrap;margin-bottom:18px}
+.filter{border:1px solid var(--line);background:#ffffff07;color:var(--muted);
+padding:8px 13px;border-radius:9px;font-size:10px;font-weight:800;cursor:pointer}
+.filter.active,.filter:hover{background:#4169ff25;border-color:#527aff;color:white}
+.asset-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+.asset-card{background:linear-gradient(145deg,#192945,#101a2d);
+border:1px solid var(--line);border-radius:13px;padding:15px;
+text-align:left;color:white;cursor:pointer;transition:.18s;min-width:0}
+.asset-card:hover{border-color:#7393ff;transform:translateY(-3px);background:#203354}
+.asset-top{display:flex;justify-content:space-between;gap:7px;align-items:center}
+.symbol{font-size:9px;color:var(--blue2);font-weight:900;letter-spacing:.08em}
+.asset-tag{font-size:9px;color:var(--muted);background:#ffffff0b;
+padding:3px 7px;border-radius:5px}
+.asset-card strong{display:block;font-size:15px;margin:10px 0 2px}
+.asset-card small{display:block;color:var(--muted);font-size:10px}
+.asset-action{display:block;color:#a9bdff;font-size:10px;
+font-weight:800;margin-top:12px}
+.result-count{font-size:11px;color:var(--muted);margin-bottom:12px}
+.empty{display:none;padding:35px;text-align:center;color:var(--muted)}
+.notice{border:1px solid #7095ff35;background:#4169ff0d;
+border-radius:12px;padding:16px;color:#b9c8e5;font-size:11px;margin-top:18px}
+.notice strong{color:white}
+.category-card{display:block;background:linear-gradient(145deg,#172844,#10192b);
+border:1px solid var(--line);border-radius:14px;padding:19px;
+transition:.2s}
+.category-card:hover{border-color:var(--blue);transform:translateY(-3px)}
+.category-icon{font-size:25px}
+.category-card h3{font-size:15px;margin-top:10px}
+.category-card p{font-size:10px;color:var(--muted);margin-top:4px}
+.learn{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+details{background:#ffffff06;border:1px solid var(--line);
+border-radius:12px;padding:15px 17px}
+summary{cursor:pointer;font-size:12px;font-weight:850}
+details p{font-size:11px;color:var(--muted);margin-top:12px}
+details strong{color:white}
+.gold{border-color:#e8bd6540;
+background:radial-gradient(circle at 90% 5%,#e8bd6518,transparent 45%),#151c2a}
+.gold .kicker{color:var(--gold)}
+.modal{display:none;position:fixed;inset:0;z-index:100;
+background:#030711e8;backdrop-filter:blur(9px);
+padding:20px;align-items:center;justify-content:center}
+.modal.open{display:flex}
+.dialog{width:min(1000px,100%);height:min(780px,94vh);overflow:auto;
+background:#0e192b;border:1px solid #536a98;border-radius:17px;
+padding:20px;display:flex;flex-direction:column}
+.dialog-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:15px}
+.dialog-head h3{font-size:20px}
+.close{background:#1a2942;border:1px solid var(--line);color:white;
+padding:8px 13px;border-radius:9px;cursor:pointer}
+.chart{flex:1;min-height:350px}
+.hint{font-size:10px;color:var(--muted);margin-top:12px}
+footer{border-top:1px solid var(--line);padding:30px 0;color:#8292ad;font-size:11px}
+.footer-inner{display:flex;justify-content:space-between;gap:20px;flex-wrap:wrap}
+.footer-logo{font-size:21px;font-weight:950}
+.footer-links{display:flex;gap:17px;flex-wrap:wrap}
+footer a:hover{color:white}
+@media(max-width:950px){
+ .asset-grid{grid-template-columns:repeat(3,minmax(0,1fr))}
+ .grid4{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .navlinks{gap:12px}
+}
+@media(max-width:650px){
+ .wrap{width:calc(100% - 26px)}
+ .nav{height:65px}.navlinks{display:none}
+ .hero{padding:58px 0 38px}
+ section{padding:39px 0}
+ .section-head{display:block}
+ .section-head p{margin-top:10px}
+ .grid2,.grid3,.learn{grid-template-columns:1fr}
+ .asset-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .stats-grid{grid-template-columns:repeat(2,1fr)}
+ .panel{padding:14px}
+ .dialog{padding:13px}
+ .chart{min-height:390px}
+}
+@media(max-width:380px){.asset-grid{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+
+<header>
+ <div class="wrap nav">
+
+<a class="logo" href="index.html" aria-label="DUP7O Startseite">
+ DUP7O<span>.</span>
+</a>
+
+  <nav class="navlinks">
+   <a href="#maerkte">Märkte</a>
+   <a href="#aktien">Aktien</a>
+   <a href="#etfs">ETFs</a>
+   <a href="#rohstoffe">Rohstoffe</a>
+   <a href="#krypto">Krypto</a>
+   <a href="#wissen">Finanzwissen</a>
+  </nav>
+
+  <a class="nav-cta" href="#aktien">MÄRKTE ENTDECKEN ↓</a>
+
+ </div>
+</header>
+
+<main id="top">
+
+<div class="hero">
+ <div class="wrap">
+  <div class="eyebrow">✦ DAS FINANZ- UND BÖRSENPORTAL</div>
+  <h1>Die Welt der Börse.<br><span class="gradient">An einem Ort.</span></h1>
+  <p>Entdecke internationale Aktien, ETFs, Indizes, Kryptowährungen, Rohstoffe und Devisen. Analysiere Märkte und verfolge Entwicklungen in einem übersichtlichen Dashboard.</p>
+  <div class="hero-buttons">
+   <a class="btn" href="#maerkte">MARKTÜBERSICHT</a>
+   <a class="btn btn-secondary" href="#wissen">FINANZWISSEN ENTDECKEN</a>
+  </div>
+  <div class="hero-meta">INTERNATIONALE MÄRKTE · CHARTS · ANALYSEN · WISSEN</div>
+ </div>
+</div>
+
+<section id="maerkte">
+ <div class="wrap">
+  <div class="section-head">
+   <div><div class="kicker">01 / MARKTÜBERSICHT</div>
+   <h2>Die Weltmärkte im Überblick</h2></div>
+   <p>Beobachte wichtige Börsenindizes, internationale Handelsplätze und die allgemeine Marktentwicklung.</p>
+  </div>
+
+  <div class="panel ticker">
+   <div class="sub">INTERNATIONALER MARKT-TICKER</div>
+   <div class="tradingview-widget-container">
+    <div class="tradingview-widget-container__widget"></div>
+    <script src="https://s3.tradingview.com/external-embedding/embed-widget-ticker-tape.js" async>
+    {"symbols":[
+    {"proName":"FOREXCOM:SPXUSD","title":"S&P 500"},
+    {"proName":"NASDAQ:NDX","title":"Nasdaq 100"},
+    {"proName":"XETR:DAX","title":"DAX"},
+    {"proName":"TVC:DJI","title":"Dow Jones"},
+    {"proName":"INDEX:ATX","title":"ATX"},
+    {"proName":"INDEX:STOXX50E","title":"Euro Stoxx 50"},
+    {"proName":"TVC:NI225","title":"Nikkei 225"},
+    {"proName":"NASDAQ:NVDA","title":"NVIDIA"},
+    {"proName":"OANDA:XAUUSD","title":"Gold"},
+    {"proName":"BITSTAMP:BTCUSD","title":"Bitcoin"}
+    ],"showSymbolLogo":true,"isTransparent":true,"displayMode":"adaptive","colorTheme":"dark","locale":"de_DE"}
+    </script>
+   </div>
+  </div>
+
+  <div class="stats-grid">
+   <div class="stat"><div class="stat-label">USA</div><div class="stat-value">S&P 500</div><div class="stat-desc">500 große US-Unternehmen</div></div>
+   <div class="stat"><div class="stat-label">TECHNOLOGIE</div><div class="stat-value">NASDAQ 100</div><div class="stat-desc">Große Nasdaq-Unternehmen</div></div>
+   <div class="stat"><div class="stat-label">DEUTSCHLAND</div><div class="stat-value">DAX 40</div><div class="stat-desc">Deutsche Leitunternehmen</div></div>
+   <div class="stat"><div class="stat-label">ÖSTERREICH</div><div class="stat-value">ATX</div><div class="stat-desc">Österreichischer Leitindex</div></div>
+  </div>
+
+  <div class="grid2">
+   <div class="panel">
+    <h3>Internationale Börsenindizes</h3>
+    <div class="sub">USA, Europa und Asien</div>
+    <div class="tradingview-widget-container widget">
+     <div class="tradingview-widget-container__widget"></div>
+     <script src="https://s3.tradingview.com/external-embedding/embed-widget-market-overview.js" async>
+     {"colorTheme":"dark","dateRange":"12M","showChart":true,"locale":"de_DE","width":"100%","height":"100%","isTransparent":true,"showSymbolLogo":true,"tabs":[
+     {"title":"USA","symbols":[{"s":"FOREXCOM:SPXUSD","d":"S&P 500"},{"s":"NASDAQ:NDX","d":"Nasdaq 100"},{"s":"TVC:DJI","d":"Dow Jones"},{"s":"RUSSELL:RUT","d":"Russell 2000"}]},
+     {"title":"Europa","symbols":[{"s":"XETR:DAX","d":"DAX"},{"s":"INDEX:ATX","d":"ATX"},{"s":"INDEX:STOXX50E","d":"Euro Stoxx 50"},{"s":"INDEX:FTSEMIB","d":"FTSE MIB"},{"s":"TVC:CAC40","d":"CAC 40"},{"s":"TVC:UKX","d":"FTSE 100"}]},
+     {"title":"Asien","symbols":[{"s":"TVC:NI225","d":"Nikkei 225"},{"s":"SSE:000001","d":"Shanghai Composite"},{"s":"HKEX:HSI","d":"Hang Seng"},{"s":"NSE:NIFTY","d":"Nifty 50"}]}
+     ]}
+     </script>
+    </div>
+   </div>
+   <div class="panel">
+    <h3>Aktien-Marktkarte</h3>
+    <div class="sub">Internationale Unternehmensperformance</div>
+    <div class="tradingview-widget-container widget">
+     <div class="tradingview-widget-container__widget"></div>
+     <script src="https://s3.tradingview.com/external-embedding/embed-widget-stock-heatmap.js" async>
+     {"exchanges":[],"dataSource":"SPX500","grouping":"sector","blockSize":"market_cap_basic","blockColor":"change","locale":"de_DE","colorTheme":"dark","hasTopBar":true,"isDataSetEnabled":true,"isZoomEnabled":true,"hasSymbolTooltip":true,"isTransparent":true,"width":"100%","height":"100%"}
+     </script>
+    </div>
+   </div>
+  </div>
+ </div>
+</section>
+
+<section id="aktien">
+ <div class="wrap">
+  <div class="section-head">
+   <div><div class="kicker">02 / EINZELAKTIEN</div><h2>Aktien entdecken</h2></div>
+   <p>Von großen Technologiekonzernen bis hin zu traditionellen Unternehmen aus Industrie, Gesundheit, Finanzen und Konsum.</p>
+  </div>
+
+  <div class="panel">
+   <div class="asset-toolbar">
+    <input id="search" class="search" type="search" placeholder="🔎 Unternehmen, Aktie oder Symbol suchen ...">
+   </div>
+   <div class="filters" id="filters">
+    <button class="filter active" data-filter="alle">Alle Aktien</button>
+    <button class="filter" data-filter="technologie">Technologie</button>
+    <button class="filter" data-filter="automobil">Automobil</button>
+    <button class="filter" data-filter="finanzen">Finanzen</button>
+    <button class="filter" data-filter="konsum">Konsum</button>
+    <button class="filter" data-filter="industrie">Industrie</button>
+    <button class="filter" data-filter="gesundheit">Gesundheit</button>
+    <button class="filter" data-filter="energie">Energie</button>
+   </div>
+   <div class="result-count" id="count"></div>
+   <div class="asset-grid" id="stockGrid"></div>
+   <div class="empty" id="empty">Keine passenden Aktien gefunden.</div>
+  </div>
+  <div class="notice"><strong>Hinweis:</strong> Die Liste ist eine beispielhafte Watchlist. Sie stellt keine Rangliste und keine Kaufempfehlung dar.</div>
+ </div>
+</section>
+
+<section id="etfs">
+ <div class="wrap">
+  <div class="section-head">
+   <div><div class="kicker">03 / ETF & FONDS</div><h2>ETFs und Fonds</h2></div>
+   <p>Beispiele für weltweite, regionale, sektorbezogene und anleihenbasierte ETFs.</p>
+  </div>
+  <div class="panel">
+   <div class="asset-grid" id="etfGrid"></div>
+  </div>
+  <div class="notice"><strong>Wichtig:</strong> ETFs unterscheiden sich unter anderem durch Index, Kostenquote (TER), Replikation, Fondsdomizil und Ausschüttungsart. Auch breit gestreute ETFs können Verluste erleiden.</div>
+ </div>
+</section>
+
+<section id="rohstoffe">
+ <div class="wrap">
+  <div class="section-head">
+   <div><div class="kicker">04 / ROHSTOFFE</div><h2>Gold, Silber & Rohstoffe</h2></div>
+   <p>Edelmetalle, Industriemetalle und Energierohstoffe im direkten Überblick.</p>
+  </div>
+  <div class="panel">
+   <div class="asset-grid" id="commodityGrid"></div>
+  </div>
+  <div class="grid2" style="margin-top:17px">
+   <div class="panel gold">
+    <div class="kicker">EDELMETALLE</div>
+    <h3 style="font-size:22px;margin:8px 0">Gold im Fokus</h3>
+    <div class="sub">Gold-Spotpreis in US-Dollar je Feinunze</div>
+    <div class="tradingview-widget-container widget">
+     <div class="tradingview-widget-container__widget"></div>
+     <script src="https://s3.tradingview.com/external-embedding/embed-widget-symbol-overview.js" async>
+     {"symbols":[["Gold Spot","OANDA:XAUUSD|1D"]],"width":"100%","height":"100%","locale":"de_DE","colorTheme":"dark","autosize":true,"showVolume":false,"showMA":true,"chartType":"area","dateRanges":["1d|1","1m|30","3m|60","12m|1D","all|1M"]}
+     </script>
+    </div>
+   </div>
+   <div class="panel">
+    <h3>Weitere Rohstoffe</h3>
+    <div class="sub">Silber, Öl, Gas und Industriemetalle</div>
+    <div class="tradingview-widget-container widget">
+     <div class="tradingview-widget-container__widget"></div>
+     <script src="https://s3.tradingview.com/external-embedding/embed-widget-market-quotes.js" async>
+     {"width":"100%","height":"100%","symbolsGroups":[{"name":"Rohstoffe","symbols":[{"name":"OANDA:XAGUSD","displayName":"Silber"},{"name":"TVC:USOIL","displayName":"WTI Öl"},{"name":"TVC:UKOIL","displayName":"Brent Öl"},{"name":"COMEX:HG1!","displayName":"Kupfer"},{"name":"NYMEX:NG1!","displayName":"Erdgas"}]}],"showSymbolLogo":true,"isTransparent":true,"colorTheme":"dark","locale":"de_DE"}
+     </script>
+    </div>
+   </div>
+  </div>
+ </div>
+</section>
+
+<section id="krypto">
+ <div class="wrap">
+  <div class="section-head">
+   <div><div class="kicker">05 / DIGITALE VERMÖGENSWERTE</div><h2>Kryptowährungen</h2></div>
+   <p>Bekannte Kryptowährungen und digitale Assets beobachten und vergleichen.</p>
+  </div>
+  <div class="panel">
+   <div class="asset-grid" id="cryptoGrid"></div>
+  </div>
+  <div class="notice"><strong>Risikohinweis:</strong> Kryptowährungen können extremen Kursschwankungen unterliegen. Es besteht das Risiko eines vollständigen Verlusts.</div>
+ </div>
+</section>
+
+<section id="devisen">
+ <div class="wrap">
+  <div class="section-head">
+   <div><div class="kicker">06 / WÄHRUNGSMARKT</div><h2>Devisen & Währungen</h2></div>
+   <p>Wichtige Wechselkurse und internationale Währungspaare.</p>
+  </div>
+  <div class="panel">
+   <div class="asset-grid" id="forexGrid"></div>
+  </div>
+ </div>
+</section>
+
+<section id="anleihen">
+ <div class="wrap">
+  <div class="section-head">
+   <div><div class="kicker">07 / ANLEIHEN</div><h2>Renten- und Anleihemärkte</h2></div>
+   <p>Staatsanleihen, Unternehmensanleihen und wichtige Renditeindikatoren.</p>
+  </div>
+  <div class="panel">
+   <div class="asset-grid" id="bondGrid"></div>
+  </div>
+  <div class="notice">Anleihekurse, Renditen, Laufzeit und Bonität hängen zusammen. Steigende Marktzinsen können beispielsweise die Kurse bereits ausgegebener Anleihen belasten.</div>
+ </div>
+</section>
+
+<section id="wissen">
+ <div class="wrap">
+  <div class="section-head">
+   <div><div class="kicker">08 / FINANZWISSEN</div><h2>Die Börse verstehen</h2></div>
+   <p>Wichtige Begriffe, einfache Erklärungen und praktische Beispiele für den Einstieg in die Finanzwelt.</p>
+  </div>
+
+  <div class="learn">
+   <details><summary>📈 Was ist eine Aktie?</summary>
+    <p>Eine Aktie ist ein Anteil an einem Unternehmen. Wer eine Aktie besitzt, hält einen kleinen Teil dieses Unternehmens. Beispiel: Du kaufst 5 Aktien eines Unternehmens zu je 100 €. Dein ursprünglicher Kaufwert beträgt 500 €, ohne Gebühren.</p>
+   </details>
+   <details><summary>🌍 Was ist ein ETF?</summary>
+    <p>Ein ETF ist ein börsengehandelter Fonds. Er bildet häufig einen Index nach. Beispiel: Ein ETF auf den MSCI World investiert in zahlreiche Unternehmen aus Industrieländern. Dadurch erhältst du mit einem Produkt eine breite Streuung.</p>
+   </details>
+   <details><summary>💰 Was bedeutet Dividende?</summary>
+    <p>Eine Dividende ist eine Gewinnausschüttung eines Unternehmens an seine Aktionäre. Beispiel: Bei 100 Aktien und 2 € Dividende je Aktie erhältst du 200 € brutto. Eine Dividende ist nicht garantiert.</p>
+   </details>
+   <details><summary>📊 Was ist das KGV?</summary>
+    <p>Das Kurs-Gewinn-Verhältnis setzt den Aktienkurs ins Verhältnis zum Gewinn je Aktie. Beispiel: Aktienkurs 100 €, Gewinn je Aktie 5 € – das KGV beträgt 20. Ein niedriges KGV bedeutet nicht automatisch, dass eine Aktie günstig ist.</p>
+   </details>
+   <details><summary>🏦 Was ist ein Börsenindex?</summary>
+    <p>Ein Index misst die Entwicklung einer Gruppe von Wertpapieren. Beispiele sind DAX, ATX, S&P 500 und Nasdaq 100. Ein Index ist selbst nicht automatisch ein handelbares Wertpapier.</p>
+   </details>
+   <details><summary>📉 Was ist Volatilität?</summary>
+    <p>Volatilität beschreibt die Schwankungsintensität eines Wertpapiers. Starke und häufige Kursschwankungen bedeuten eine hohe Volatilität. Sie ist ein wichtiges Maß zur Beschreibung des Marktrisikos.</p>
+   </details>
+   <details><summary>🔄 Was bedeutet Diversifikation?</summary>
+    <p>Diversifikation bedeutet, das Kapital auf unterschiedliche Anlagen, Branchen, Länder oder Anlageklassen zu verteilen. Beispiel: Statt nur eine einzelne Aktie zu halten, kann ein Anleger verschiedene Unternehmen und Anlageklassen kombinieren.</p>
+   </details>
+   <details><summary>📅 Was ist ein Sparplan?</summary>
+    <p>Bei einem Sparplan investierst du regelmäßig einen festen Betrag. Beispiel: Du investierst monatlich 100 € in einen ETF. Bei unterschiedlichen Kursen erhältst du entsprechend unterschiedlich viele Anteile.</p>
+   </details>
+   <details><summary>⚖️ Was ist ein Bullen- und Bärenmarkt?</summary>
+    <p>Bullenmarkt bezeichnet eine länger anhaltende Phase steigender Kurse. Bärenmarkt bezeichnet eine Phase deutlich fallender Kurse. Die Begriffe beschreiben allgemeine Marktstimmungen.</p>
+   </details>
+   <details><summary>🧾 Was ist die TER?</summary>
+    <p>Die Total Expense Ratio beschreibt die laufenden jährlichen Fondskosten. Beispiel: Bei einer TER von 0,20 % entsprechen die laufenden Kosten rechnerisch 2 € pro Jahr je 1.000 € Anlagewert. Weitere Kosten können hinzukommen.</p>
+   </details>
+   <details><summary>📉 Was ist ein Short?</summary>
+    <p>Bei einer Short-Position setzt ein Anleger auf fallende Kurse. Je nach Produkt und Konstruktion können hohe Verluste entstehen. Bei bestimmten Short-Positionen sind Verluste theoretisch unbegrenzt.</p>
+   </details>
+   <details><summary>📐 Was ist der Zinseszinseffekt?</summary>
+    <p>Beim Zinseszinseffekt werden Erträge wieder angelegt und können in späteren Perioden selbst Erträge erwirtschaften. Beispiel: 1.000 € wachsen bei angenommenen 5 % jährlich nach einem Jahr auf 1.050 € und nach zwei Jahren auf 1.102,50 €. Das ist eine vereinfachte Modellrechnung ohne Steuern und Gebühren.</p>
+   </details>
+  </div>
+ </div>
+</section>
+
+<section>
+ <div class="wrap">
+  <div class="section-head">
+   <div><div class="kicker">09 / WIRTSCHAFT</div><h2>Wirtschaftskalender</h2></div>
+   <p>Wichtige Veröffentlichungen, Zinsentscheidungen und Konjunkturtermine.</p>
+  </div>
+  <div class="panel">
+   <div class="tradingview-widget-container" style="height:500px">
+    <div class="tradingview-widget-container__widget"></div>
+    <script src="https://s3.tradingview.com/external-embedding/embed-widget-events.js" async>
+    {"colorTheme":"dark","isTransparent":true,"width":"100%","height":"100%","locale":"de_DE","importanceFilter":"0,1","currencyFilter":"USD,EUR,GBP,JPY,CHF,CAD,AUD,CNY"}
+    </script>
+   </div>
+  </div>
+  <div class="notice"><strong>MARKTWERK-Hinweis:</strong> Die eingebundenen Marktdaten und Charts stammen von TradingView. Daten können je nach Handelsplatz in Echtzeit oder zeitverzögert verfügbar sein. Die Seite dient ausschließlich der Information und stellt keine persönliche Anlageberatung dar.</div>
+  <div class="sub" style="margin-top:15px">Datenanbieter: <a href="https://www.tradingview.com/" target="_blank" rel="noopener" style="color:#a9bdff;text-decoration:underline">TradingView</a> · Letzter Seitenaufruf: <span id="updated"></span></div>
+ </div>
+</section>
+</main>
+
+<div class="modal" id="modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+ <div class="dialog">
+  <div class="dialog-head">
+   <div><div class="kicker">MARKTWERK · KURSANALYSE</div><h3 id="modalTitle">Wertpapier</h3></div>
+   <button class="close" id="close" aria-label="Schließen">✕</button>
+  </div>
+  <div class="chart" id="chart"></div>
+  <div class="hint">Chartdaten und Kennzahlen werden von TradingView geladen. Die Verfügbarkeit hängt vom jeweiligen Handelsplatz ab.</div>
+ </div>
+</div>
+
+<footer>
+ <div class="wrap footer-inner">
+  <div><div class="footer-logo">MARKTWERK<span>.</span></div>
+   <div>Dein Überblick über die Finanzwelt.</div>
+  </div>
+  <div class="footer-links">
+   <a href="#maerkte">Märkte</a>
+   <a href="#aktien">Aktien</a>
+   <a href="#etfs">ETFs</a>
+   <a href="#wissen">Finanzwissen</a>
+   <a href="https://www.tradingview.com/" target="_blank" rel="noopener">TradingView ↗</a>
+  </div>
+  <div>© <span id="year"></span> MARKTWERK</div>
+ </div>
+</footer>
+
+<script>
+const assets={
+ stocks:[
+ ["NVIDIA","NASDAQ:NVDA","KI & Chips","technologie"],
+ ["Apple","NASDAQ:AAPL","Technologie","technologie"],
+ ["Microsoft","NASDAQ:MSFT","Software & Cloud","technologie"],
+ ["Amazon","NASDAQ:AMZN","Handel & Cloud","technologie"],
+ ["Alphabet","NASDAQ:GOOGL","Internet & KI","technologie"],
+ ["Meta Platforms","NASDAQ:META","Social Media","technologie"],
+ ["AMD","NASDAQ:AMD","Halbleiter","technologie"],
+ ["Intel","NASDAQ:INTC","Chips","technologie"],
+ ["Broadcom","NASDAQ:AVGO","Halbleiter","technologie"],
+ ["Qualcomm","NASDAQ:QCOM","Mobilfunkchips","technologie"],
+ ["Oracle","NYSE:ORCL","Datenbanken","technologie"],
+ ["Salesforce","NYSE:CRM","Cloud-Software","technologie"],
+ ["Adobe","NASDAQ:ADBE","Kreativsoftware","technologie"],
+ ["Netflix","NASDAQ:NFLX","Streaming","technologie"],
+ ["Tesla","NASDAQ:TSLA","Elektromobilität","automobil"],
+ ["Toyota","NYSE:TM","Automobil","automobil"],
+ ["BMW","XETR:BMW","Automobil","automobil"],
+ ["Mercedes-Benz","XETR:MBG","Automobil","automobil"],
+ ["Volkswagen","XETR:VOW3","Automobil","automobil"],
+ ["Porsche AG","XETR:P911","Sportwagen","automobil"],
+ ["Ferrari","NYSE:RACE","Luxusautomobile","automobil"],
+ ["BYD","HKEX:1211","Elektromobilität","automobil"],
+ ["JPMorgan","NYSE:JPM","Bank","finanzen"],
+ ["Goldman Sachs","NYSE:GS","Investmentbank","finanzen"],
+ ["Visa","NYSE:V","Zahlungsverkehr","finanzen"],
+ ["Mastercard","NYSE:MA","Zahlungsverkehr","finanzen"],
+ ["Allianz","XETR:ALV","Versicherung","finanzen"],
+ ["Deutsche Bank","XETR:DBK","Bank","finanzen"],
+ ["Berkshire Hathaway","NYSE:BRK.B","Investmentholding","finanzen"],
+ ["Coca-Cola","NYSE:KO","Getränke","konsum"],
+ ["PepsiCo","NASDAQ:PEP","Lebensmittel","konsum"],
+ ["McDonald's","NYSE:MCD","Gastronomie","konsum"],
+ ["Walmart","NYSE:WMT","Einzelhandel","konsum"],
+ ["Costco","NASDAQ:COST","Einzelhandel","konsum"],
+ ["Nike","NYSE:NKE","Sportartikel","konsum"],
+ ["L'Oréal","EURONEXT:OR","Kosmetik","konsum"],
+ ["Unilever","NYSE:UL","Konsumgüter","konsum"],
+ ["Procter & Gamble","NYSE:PG","Haushaltsprodukte","konsum"],
+ ["Siemens","XETR:SIE","Industrie","industrie"],
+ ["SAP","XETR:SAP","Unternehmenssoftware","technologie"],
+ ["ASML","NASDAQ:ASML","Chipmaschinen","industrie"],
+ ["Airbus","EURONEXT:AIR","Luftfahrt","industrie"],
+ ["Caterpillar","NYSE:CAT","Maschinenbau","industrie"],
+ ["Honeywell","NASDAQ:HON","Industrie","industrie"],
+ ["Deutsche Telekom","XETR:DTE","Telekommunikation","industrie"],
+ ["Rheinmetall","XETR:RHM","Industrie","industrie"],
+ ["Novo Nordisk","NYSE:NVO","Pharma","gesundheit"],
+ ["Eli Lilly","NYSE:LLY","Pharma","gesundheit"],
+ ["Johnson & Johnson","NYSE:JNJ","Gesundheit","gesundheit"],
+ ["Pfizer","NYSE:PFE","Pharma","gesundheit"],
+ ["Roche","SIX:ROG","Pharma","gesundheit"],
+ ["Exxon Mobil","NYSE:XOM","Energie","energie"],
+ ["Chevron","NYSE:CVX","Energie","energie"],
+ ["Shell","NYSE:SHEL","Energie","energie"],
+ ["TotalEnergies","NYSE:TTE","Energie","energie"]
+ ],
+ etfs:[
+ ["Vanguard S&P 500","AMEX:VOO","USA · Large Caps"],
+ ["iShares S&P 500","AMEX:IVV","USA · Large Caps"],
+ ["SPDR S&P 500","AMEX:SPY","USA · Index"],
+ ["Invesco QQQ","NASDAQ:QQQ","Nasdaq 100"],
+ ["Vanguard Total World","AMEX:VT","Weltweit"],
+ ["iShares MSCI World","AMEX:URTH","Industrieländer"],
+ ["iShares Core MSCI World","EURONEXT:IWDA","Weltweit"],
+ ["Vanguard FTSE All-World","LSE:VWRL","Weltweit"],
+ ["iShares Emerging Markets","AMEX:EEM","Schwellenländer"],
+ ["iShares Russell 2000","AMEX:IWM","US-Nebenwerte"],
+ ["Vanguard Dividend","AMEX:VYM","Dividenden"],
+ ["iShares Nasdaq 100","NASDAQ:QQQM","Technologie"],
+ ["iShares Core Euro Stoxx 50","XETR:EXW1","Europa"],
+ ["Vanguard FTSE Europe","AMEX:VGK","Europa"],
+ ["iShares Gold Trust","AMEX:IAU","Gold"],
+ ["SPDR Gold Shares","AMEX:GLD","Gold"],
+ ["iShares 20+ Year Treasury","NASDAQ:TLT","US-Staatsanleihen"],
+ ["iShares Core US Aggregate Bond","AMEX:AGG","Anleihen"]
+ ],
+ commodities:[
+ ["Gold","OANDA:XAUUSD","Edelmetall"],
+ ["Silber","OANDA:XAGUSD","Edelmetall"],
+ ["Platin","OANDA:XPTUSD","Edelmetall"],
+ ["Palladium","OANDA:XPDUSD","Edelmetall"],
+ ["WTI Öl","TVC:USOIL","Energie"],
+ ["Brent Öl","TVC:UKOIL","Energie"],
+ ["Erdgas","NYMEX:NG1!","Energie"],
+ ["Kupfer","COMEX:HG1!","Industriemetall"],
+ ["Aluminium","LME:AH1!","Industriemetall"],
+ ["Weizen","CBOT:ZW1!","Agrarrohstoff"],
+ ["Mais","CBOT:ZC1!","Agrarrohstoff"],
+ ["Kaffee","ICEUS:KC1!","Agrarrohstoff"]
+ ],
+ crypto:[
+ ["Bitcoin","BITSTAMP:BTCUSD","BTC · Digital"],
+ ["Ethereum","BITSTAMP:ETHUSD","ETH · Smart Contracts"],
+ ["Solana","COINBASE:SOLUSD","SOL · Blockchain"],
+ ["XRP","BITSTAMP:XRPUSD","XRP · Zahlungsnetzwerk"],
+ ["Litecoin","COINBASE:LTCUSD","LTC · Digital"],
+ ["Cardano","COINBASE:ADAUSD","ADA · Blockchain"],
+ ["Dogecoin","BINANCE:DOGEUSDT","DOGE · Digital"],
+ ["Chainlink","COINBASE:LINKUSD","LINK · Oracle"],
+ ["Avalanche","COINBASE:AVAXUSD","AVAX · Blockchain"],
+ ["Polkadot","COINBASE:DOTUSD","DOT · Netzwerk"]
+ ],
+ forex:[
+ ["EUR / USD","FX:EURUSD","Euro / US-Dollar"],
+ ["GBP / USD","FX:GBPUSD","Pfund / US-Dollar"],
+ ["USD / JPY","FX:USDJPY","US-Dollar / Yen"],
+ ["EUR / CHF","FX:EURCHF","Euro / Schweizer Franken"],
+ ["EUR / GBP","FX:EURGBP","Euro / Pfund"],
+ ["USD / CHF","FX:USDCHF","US-Dollar / Franken"],
+ ["AUD / USD","FX:AUDUSD","Australischer Dollar"],
+ ["USD / CAD","FX:USDCAD","Kanadischer Dollar"],
+ ["EUR / JPY","FX:EURJPY","Euro / Yen"],
+ ["USD / CNY","FX:USDCNY","US-Dollar / Yuan"]
+ ],
+ bonds:[
+ ["US 10Y Rendite","TVC:US10Y","Staatsanleihe"],
+ ["US 2Y Rendite","TVC:US02Y","Staatsanleihe"],
+ ["US 30Y Rendite","TVC:US30Y","Staatsanleihe"],
+ ["Deutschland 10Y","TVC:DE10Y","Staatsanleihe"],
+ ["Deutschland 2Y","TVC:DE02Y","Staatsanleihe"],
+ ["UK 10Y Rendite","TVC:GB10Y","Staatsanleihe"],
+ ["Japan 10Y Rendite","TVC:JP10Y","Staatsanleihe"]
+ ]
+};
+
+function makeCard(item,category){
+ const [name,symbol,description,group]=item;
+ const card=document.createElement("button");
+ card.className="asset-card";
+ card.type="button";
+ card.dataset.name=name;
+ card.dataset.symbol=symbol;
+ card.dataset.group=group||"";
+ card.innerHTML=`
+ <div class="asset-top">
+ <span class="symbol">${symbol}</span>
+ <span class="asset-tag">${category}</span>
+ </div>
+ <strong>${name}</strong>
+ <small>${description}</small>
+ <span class="asset-action">Chart & Statistik öffnen ↗</span>`;
+ card.addEventListener("click",()=>openStats(name,symbol));
+ return card;
+}
+
+function renderGrid(id,data,category){
+ const grid=document.getElementById(id);
+ data.forEach(item=>grid.appendChild(makeCard(item,category)));
+}
+
+renderGrid("etfGrid",assets.etfs,"ETF");
+renderGrid("commodityGrid",assets.commodities,"Rohstoff");
+renderGrid("cryptoGrid",assets.crypto,"Krypto");
+renderGrid("forexGrid",assets.forex,"Devisen");
+renderGrid("bondGrid",assets.bonds,"Anleihe");
+
+const stockGrid=document.getElementById("stockGrid");
+const search=document.getElementById("search");
+const count=document.getElementById("count");
+const empty=document.getElementById("empty");
+let activeFilter="alle";
+
+assets.stocks.forEach(item=>stockGrid.appendChild(makeCard(item,"Aktie")));
+
+function filterStocks(){
+ const query=search.value.toLowerCase().trim();
+ let visible=0;
+ stockGrid.querySelectorAll(".asset-card").forEach(card=>{
+  const matchesText=card.textContent.toLowerCase().includes(query);
+  const matchesGroup=activeFilter==="alle"||card.dataset.group===activeFilter;
+  const show=matchesText&&matchesGroup;
+  card.style.display=show?"block":"none";
+  if(show)visible++;
+ });
+ count.textContent=visible+" von "+assets.stocks.length+" Aktien";
+ empty.style.display=visible?"none":"block";
+}
+
+search.addEventListener("input",filterStocks);
+document.querySelectorAll(".filter").forEach(btn=>{
+ btn.addEventListener("click",()=>{
+  document.querySelectorAll(".filter").forEach(b=>b.classList.remove("active"));
+  btn.classList.add("active");
+  activeFilter=btn.dataset.filter;
+  filterStocks();
+ });
+});
+filterStocks();
+
+const modal=document.getElementById("modal");
+const chart=document.getElementById("chart");
+const modalTitle=document.getElementById("modalTitle");
+
+function openStats(name,symbol){
+ modalTitle.textContent=name;
+ chart.innerHTML="";
+ modal.classList.add("open");
+ document.body.style.overflow="hidden";
+
+ const holder=document.createElement("div");
+ holder.className="tradingview-widget-container";
+ holder.style.height="100%";
+
+ const widget=document.createElement("div");
+ widget.className="tradingview-widget-container__widget";
+ holder.appendChild(widget);
+
+ const script=document.createElement("script");
+ script.src="https://s3.tradingview.com/external-embedding/embed-widget-symbol-overview.js";
+ script.async=true;
+ script.innerHTML=JSON.stringify({
+  symbols:[[name,symbol+"|1D"]],
+  chartOnly:false,
+  width:"100%",
+  height:"100%",
+  locale:"de_DE",
+  colorTheme:"dark",
+  autosize:true,
+  showVolume:true,
+  showMA:true,
+  hideDateRanges:false,
+  hideMarketStatus:false,
+  hideSymbolLogo:false,
+  scalePosition:"right",
+  scaleMode:"Normal",
+  fontSize:"11",
+  noTimeScale:false,
+  valuesTracking:"1",
+  changeMode:"price-and-percent",
+  chartType:"area",
+  lineWidth:2,
+  dateRanges:["1d|1","1m|30","3m|60","12m|1D","60m|1W","all|1M"]
+ });
+ holder.appendChild(script);
+ chart.appendChild(holder);
+}
+
+function closeStats(){
+ modal.classList.remove("open");
+ document.body.style.overflow="";
+ chart.innerHTML="";
+}
+
+document.getElementById("close").addEventListener("click",closeStats);
+modal.addEventListener("click",e=>{
+ if(e.target===modal)closeStats();
+});
+document.addEventListener("keydown",e=>{
+ if(e.key==="Escape"&&modal.classList.contains("open"))closeStats();
+});
+
+document.getElementById("year").textContent=new Date().getFullYear();
+document.getElementById("updated").textContent=
+ new Intl.DateTimeFormat("de-AT",{dateStyle:"medium",timeStyle:"short"}).format(new Date());
+</script>
+</body>
+</html>
