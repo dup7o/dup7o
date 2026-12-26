@@ -80,6 +80,46 @@ label{display:block;margin-bottom:6px;font-size:14px;font-weight:600}
 .photo-preview img{width:min(260px,100%);max-height:220px;object-fit:cover;border-radius:10px;border:1px solid var(--line)}
 footer{text-align:center;padding:20px;font-size:12px;color:var(--muted)}
 .hidden{display:none!important}
+.account-area {
+  position: relative;
+}
+
+.account-toggle {
+  width: 43px;
+  height: 43px;
+  padding: 0;
+  border-radius: 50%;
+  font-size: 21px;
+  background: var(--beige-dark);
+}
+
+.account-popover {
+  position: absolute;
+  top: 52px;
+  right: 0;
+  z-index: 1000;
+  width: min(340px, calc(100vw - 36px));
+  padding: 18px;
+  background: var(--paper);
+  border: 1px solid var(--line);
+  border-radius: 13px;
+  box-shadow: 0 8px 28px #40392f25;
+}
+
+.account-popover h3 {
+  margin: 0 0 12px;
+  font-family: Georgia, serif;
+  font-weight: normal;
+  font-size: 21px;
+}
+
+.account-popover .field {
+  margin-bottom: 12px;
+}
+
+.account-popover .header-actions {
+  margin-top: 12px;
+}
 @media(max-width:700px){
  .detail-columns{grid-template-columns:1fr;gap:15px}
  .form-grid{grid-template-columns:1fr}
@@ -104,6 +144,14 @@ footer{text-align:center;padding:20px;font-size:12px;color:var(--muted)}
     </div>
     <div class="header-actions">
       <span id="syncBadge" class="category-tag">☁ Nicht verbunden</span>
+<button
+  type="button"
+  id="accountToggle"
+  class="account-toggle"
+  aria-label="Familienkonto öffnen"
+  aria-expanded="false"
+  title="Familienkonto"
+>👤</button>
 <button class="secondary" onclick="window.location.href='index.html'">
   ← Home
 </button>
@@ -117,22 +165,47 @@ footer{text-align:center;padding:20px;font-size:12px;color:var(--muted)}
 
 <main>
 
-<section id="cloudSetupPanel" class="panel" style="max-width:760px;margin:20px auto">
-  <h2>Familien-Synchronisierung (kostenloser Spark-Tarif)</h2>
-  <p class="subtitle"><strong>Wichtig:</strong> Für diese Version kein Upgrade auf Blaze und kein Abrechnungskonto aktivieren. Fotos werden verkleinert direkt in Firestore gespeichert – nicht in Firebase Storage.</p>
-  <p class="subtitle">Melde dich mit deinem Familienkonto an. Alle freigegebenen Familienmitglieder verwenden dieselbe Familien-ID.</p>
-  <div id="cloudStatus" class="subtitle" role="status">Firebase wird vorbereitet …</div>
-  <div id="authArea" class="form-grid" style="margin-top:16px">
-    <div class="field"><label for="authEmail">E-Mail-Adresse</label><input id="authEmail" type="email" autocomplete="username" placeholder="name@example.com"></div>
-    <div class="field"><label for="authPassword">Passwort</label><input id="authPassword" type="password" autocomplete="current-password" placeholder="Mindestens 6 Zeichen"></div>
-    <div class="field full header-actions">
-      <button type="button" id="loginButton">Anmelden</button>
-      <button type="button" class="secondary" id="registerButton">Familienkonto erstellen</button>
-      <button type="button" class="secondary hidden" id="logoutButton">Abmelden</button>
+<div class="account-area" id="accountArea">
+  <div id="cloudSetupPanel" class="account-popover hidden">
+    <h3>Familienkonto</h3>
+
+    <p class="subtitle">
+      Melde dich mit deinem Familienkonto an, um deine Rezepte zu synchronisieren.
+    </p>
+
+    <div id="cloudStatus" class="subtitle" role="status">
+      Firebase wird vorbereitet …
     </div>
+
+    <div id="authArea" style="margin-top:16px">
+      <div class="field">
+        <label for="authEmail">E-Mail-Adresse</label>
+        <input id="authEmail" type="email"
+          autocomplete="username" placeholder="name@example.com">
+      </div>
+
+      <div class="field">
+        <label for="authPassword">Passwort</label>
+        <input id="authPassword" type="password"
+          autocomplete="current-password" placeholder="Mindestens 6 Zeichen">
+      </div>
+
+      <div class="header-actions">
+        <button type="button" id="loginButton">Anmelden</button>
+        <button type="button" class="secondary" id="registerButton">
+          Familienkonto erstellen
+        </button>
+        <button type="button" class="secondary hidden" id="logoutButton">
+          Abmelden
+        </button>
+      </div>
+    </div>
+
+    <p class="subtitle">
+      Nur freigegebene Familienmitglieder können auf die Familiendaten zugreifen.
+    </p>
   </div>
-  <p class="subtitle">Hinweis: Nur E-Mail-Adressen, die du in den Firestore-Sicherheitsregeln freigibst, können auf die Familiendaten zugreifen.</p>
-</section>
+</div>
 
 <section id="homeView">
   <div class="view-title"><h2>Meine Rezepte</h2><button onclick="openNewRecipe()">＋ Neues Rezept</button></div>
@@ -878,7 +951,34 @@ window.__setCloudShopping = function(items) {
   updateShoppingNavigation();
   if (!document.getElementById("shoppingView").classList.contains("hidden")) renderShoppingList();
 };
+// Familienkonto-Fenster öffnen und schließen
+const accountToggle = document.getElementById("accountToggle");
+const accountPanel = document.getElementById("cloudSetupPanel");
 
+accountToggle.addEventListener("click", (event) => {
+  event.stopPropagation();
+
+  const isOpening = accountPanel.classList.contains("hidden");
+
+  accountPanel.classList.toggle("hidden");
+  accountToggle.setAttribute("aria-expanded", String(isOpening));
+});
+
+accountPanel.addEventListener("click", (event) => {
+  event.stopPropagation();
+});
+
+document.addEventListener("click", () => {
+  accountPanel.classList.add("hidden");
+  accountToggle.setAttribute("aria-expanded", "false");
+});
+
+document.addEventListener("keydown", (event) => {
+  if (event.key === "Escape") {
+    accountPanel.classList.add("hidden");
+    accountToggle.setAttribute("aria-expanded", "false");
+  }
+});
 </script>
 
 <script type="module">
