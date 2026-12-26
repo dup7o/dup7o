@@ -1,0 +1,1194 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Jackis kleines Kochbuch</title>
+<style>
+:root {
+  --beige:#b7a58b;
+  --beige-dark:#81705a;
+  --sand:#eee6da;
+  --cream:#f8f5ef;
+  --paper:#fffdf9;
+  --ink:#40392f;
+  --muted:#8a8073;
+  --line:#e6ddd0;
+  --rose:#b86f63;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--cream);color:var(--ink);font-family:"Segoe UI",Arial,sans-serif}
+button,input,select,textarea{font:inherit}
+button{cursor:pointer;border:0;border-radius:9px;padding:11px 15px;background:var(--beige-dark);color:white}
+button:hover{opacity:.86}
+button.secondary{background:var(--sand);color:var(--ink)}
+button.danger{background:#a75e52;color:white}
+button.small{padding:7px 10px;font-size:13px}
+button:disabled{opacity:.45;cursor:not-allowed}
+header{background:#e7ddce;padding:25px 20px;border-bottom:1px solid var(--line)}
+.header-inner{max-width:1150px;margin:auto;display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap}
+h1{margin:0;font-family:Georgia,serif;font-weight:normal;font-size:clamp(27px,4vw,38px)}
+.subtitle{color:var(--muted);margin:7px 0 0;font-size:14px;line-height:1.5}
+.header-actions{display:flex;flex-wrap:wrap;gap:8px}
+main{max-width:1150px;margin:25px auto;padding:0 18px 50px}
+.toolbar{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:17px}
+.toolbar input,.toolbar select{flex:1;min-width:170px}
+input,select,textarea{width:100%;border:1px solid var(--line);background:white;color:var(--ink);padding:11px 12px;border-radius:8px}
+textarea{min-height:110px;resize:vertical}
+label{display:block;margin-bottom:6px;font-size:14px;font-weight:600}
+.field{margin-bottom:16px}
+.view-title{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px;margin-bottom:17px}
+.view-title h2,.panel h2{font-family:Georgia,serif;font-weight:normal;font-size:29px;margin:0}
+.recipe-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(245px,1fr));gap:17px}
+.recipe-card{background:var(--paper);border:1px solid var(--line);border-radius:14px;overflow:hidden;box-shadow:0 3px 12px #65543b0a}
+.recipe-photo{width:100%;height:190px;object-fit:cover;display:block;background:var(--sand)}
+.photo-placeholder{height:150px;background:linear-gradient(135deg,#eee6da,#e1d2be);display:flex;align-items:center;justify-content:center;font-size:44px;color:var(--beige-dark)}
+.recipe-card-top{padding:17px 17px 10px}
+.recipe-card h3{font-family:Georgia,serif;font-size:22px;font-weight:normal;margin:10px 0;overflow-wrap:anywhere}
+.recipe-card p{color:var(--muted);font-size:14px;line-height:1.5}
+.recipe-card-bottom{border-top:1px solid var(--line);padding:12px 15px;display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
+.category-tag{display:inline-block;background:var(--sand);border-radius:20px;padding:5px 9px;font-size:12px;color:var(--beige-dark)}
+.plant-points-badge{display:inline-flex;align-items:center;gap:5px;margin:9px 0 2px;padding:7px 10px;border-radius:20px;background:#e8f0e5;color:#426342;font-size:13px;font-weight:700}
+.nutrition-summary{display:flex;flex-wrap:wrap;gap:7px;margin:10px 0}
+.nutrition-chip{background:var(--cream);border:1px solid var(--line);border-radius:8px;padding:7px 9px;font-size:12px;color:var(--ink)}
+.nutrition-chip strong{display:block;font-size:14px;margin-top:2px}
+.recipe-select{display:flex;align-items:center;gap:7px;font-size:13px;font-weight:normal;cursor:pointer}
+.recipe-select input,.ingredient-check input{width:17px;height:17px;accent-color:var(--beige-dark)}
+.recipe-actions{display:flex;gap:6px;flex-wrap:wrap}
+.empty{text-align:center;padding:45px 20px;color:var(--muted);background:var(--paper);border:1px dashed var(--line);border-radius:14px}
+.panel{background:var(--paper);border:1px solid var(--line);border-radius:14px;padding:23px;margin-bottom:20px}
+.panel h3{font-family:Georgia,serif;font-weight:normal;font-size:21px}
+.form-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 16px}
+.form-grid .full{grid-column:1/-1}
+.ingredient-row{display:grid;grid-template-columns:2fr 1fr 1fr auto;gap:8px;margin-bottom:8px;align-items:center}
+.ingredient-row input{min-width:0}
+.detail-meta{color:var(--muted);margin:10px 0 20px;font-size:14px}
+.detail-photo{width:100%;max-height:430px;object-fit:cover;border-radius:12px;margin:15px 0 20px}
+.detail-columns{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.4fr);gap:30px}
+.ingredient-check{display:flex;gap:9px;align-items:flex-start;margin:12px 0;font-weight:normal;line-height:1.45}
+.ingredient-check input{margin-top:2px;flex-shrink:0}
+.steps{white-space:pre-wrap;line-height:1.8;overflow-wrap:anywhere}
+.shopping-row{display:grid;grid-template-columns:auto minmax(120px,2fr) minmax(65px,.7fr) minmax(75px,.8fr) minmax(110px,1fr) auto;gap:9px;align-items:center;padding:12px 0;border-bottom:1px solid var(--line)}
+.shopping-row:last-child{border-bottom:none}
+.shopping-row input[type="checkbox"]{width:18px;height:18px;accent-color:var(--beige-dark)}
+.shopping-row.checked .item-name{text-decoration:line-through;opacity:.5}
+.shopping-row .source{font-size:12px;color:var(--muted);overflow-wrap:anywhere}
+.shopping-row input{min-width:0;padding:8px}
+.shopping-add{display:grid;grid-template-columns:2fr 1fr 1fr auto;gap:8px;margin:15px 0}
+.shopping-summary{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;color:var(--muted);font-size:14px;margin:12px 0}
+.photo-preview{display:flex;align-items:flex-start;gap:15px;flex-wrap:wrap;margin:10px 0}
+.photo-preview img{width:min(260px,100%);max-height:220px;object-fit:cover;border-radius:10px;border:1px solid var(--line)}
+footer{text-align:center;padding:20px;font-size:12px;color:var(--muted)}
+.hidden{display:none!important}
+.account-area{position:relative}
+.account-toggle{width:43px;height:43px;padding:0;border-radius:50%;font-size:21px;background:var(--beige-dark)}
+.account-popover{position:absolute;top:52px;right:0;z-index:1000;width:min(340px,calc(100vw - 36px));padding:18px;background:var(--paper);border:1px solid var(--line);border-radius:13px;box-shadow:0 8px 28px #40392f25}
+.account-popover h3{margin:0 0 12px;font-family:Georgia,serif;font-weight:normal;font-size:21px}
+.account-popover .field{margin-bottom:12px}
+.account-popover .header-actions{margin-top:12px}
+
+/* Neue Gestaltung für den Vorrat */
+.inventory-add{
+  display:grid;
+  grid-template-columns:2fr 1fr 1fr auto;
+  gap:8px;
+  margin:16px 0;
+}
+.inventory-row{
+  display:grid;
+  grid-template-columns:minmax(120px,2fr) minmax(70px,.8fr) minmax(80px,.8fr) auto;
+  gap:9px;
+  align-items:center;
+  padding:12px 0;
+  border-bottom:1px solid var(--line);
+}
+.inventory-row:last-child{border-bottom:none}
+.inventory-row input{min-width:0;padding:9px}
+.inventory-hint{
+  padding:12px 14px;
+  border-radius:9px;
+  background:var(--sand);
+  color:var(--muted);
+  font-size:13px;
+  line-height:1.5;
+}
+@media(max-width:700px){
+ .detail-columns{grid-template-columns:1fr;gap:15px}
+ .form-grid{grid-template-columns:1fr}
+ .form-grid .full{grid-column:auto}
+ .ingredient-row{grid-template-columns:1fr 1fr}
+ .ingredient-row input:first-child{grid-column:1/-1}
+ .shopping-row{grid-template-columns:auto 1fr 1fr;gap:7px}
+ .shopping-row .item-name{grid-column:span 2}
+ .shopping-row .source{grid-column:2/-1}
+ .shopping-add{grid-template-columns:1fr 1fr}
+ .shopping-add input:first-child{grid-column:1/-1}
+ .header-actions{width:100%}
+ .inventory-add{grid-template-columns:1fr 1fr}
+ .inventory-add input:first-child{grid-column:1/-1}
+ .inventory-row{grid-template-columns:1fr 1fr}
+ .inventory-row .inventory-name{grid-column:1/-1}
+}
+</style>
+</head>
+<body>
+<header>
+  <div class="header-inner">
+    <div>
+      <h1>Mein kleines Kochbuch</h1>
+      <p class="subtitle">Lieblingsrezepte sammeln und genießen</p>
+    </div>
+    <div class="header-actions">
+      <span id="syncBadge" class="category-tag">☁ Nicht verbunden</span>
+      <button id="shoppingNav" onclick="showShopping()">🛒 Einkaufsliste (0)</button>
+      <button class="secondary" onclick="showInventory()">🥫 Vorrat</button>
+      <button class="secondary" onclick="exportData()">Export</button>
+      <button class="secondary" onclick="document.getElementById('importFile').click()">Import</button>
+      <input type="file" id="importFile" accept=".json,application/json" hidden onchange="importData(event)">
+      <button type="button" id="accountToggle" class="account-toggle" aria-label="Familienkonto öffnen" aria-expanded="false" title="Familienkonto">👤</button>
+    </div>
+  </div>
+</header>
+
+<main>
+<div class="account-area" id="accountArea">
+  <div id="cloudSetupPanel" class="account-popover hidden">
+    <h3>Familienkonto</h3>
+    <p class="subtitle">Melde dich mit deinem Familienkonto an, um deine Rezepte zu synchronisieren.</p>
+    <div id="cloudStatus" class="subtitle" role="status">Firebase wird vorbereitet …</div>
+    <div id="authArea" style="margin-top:16px">
+      <div class="field">
+        <label for="authEmail">E-Mail-Adresse</label>
+        <input id="authEmail" type="email" autocomplete="username" placeholder="name@example.com">
+      </div>
+      <div class="field">
+        <label for="authPassword">Passwort</label>
+        <input id="authPassword" type="password" autocomplete="current-password" placeholder="Mindestens 6 Zeichen">
+      </div>
+      <div class="header-actions">
+        <button type="button" id="loginButton">Anmelden</button>
+        <button type="button" class="secondary" id="registerButton">Familienkonto erstellen</button>
+        <button type="button" class="secondary hidden" id="logoutButton">Abmelden</button>
+      </div>
+    </div>
+    <p class="subtitle">Nur freigegebene Familienmitglieder können auf die Familiendaten zugreifen.</p>
+  </div>
+</div>
+
+<section id="homeView">
+  <div class="view-title"><h2>Meine Rezepte</h2><button onclick="openNewRecipe()">＋ Neues Rezept</button></div>
+  <div class="toolbar">
+    <input id="searchInput" placeholder="🔍 Rezept suchen ..." oninput="renderRecipes()">
+    <select id="categoryFilter" onchange="renderRecipes()">
+      <option value="">Alle Kategorien</option>
+      <option value="Faschiertes">Faschiertes</option>
+      <option value="Fleisch">Fleisch</option>
+      <option value="Huhn">Huhn</option>
+      <option value="Vegetarisch">Vegetarisch</option>
+      <option value="Hauptspeise">Hauptspeise</option>
+      <option value="Fisch">Fisch</option>
+      <option value="Aufstriche">Aufstriche</option>
+      <option value="Vorspeise">Vorspeise</option>
+      <option value="Dessert">Dessert</option>
+      <option value="Beilage">Beilage</option>
+      <option value="Backen">Backen</option>
+      <option value="Frühstück">Frühstück</option>
+      <option value="Finger Food / Snacks">Finger Food / Snacks</option>
+      <option value="Sonstiges">Sonstiges</option>
+    </select>
+    <select id="sortFilter" onchange="renderRecipes()">
+      <option value="name">Alphabetisch sortieren</option>
+      <option value="newest">Neueste zuerst</option>
+      <option value="favorites">Favoriten zuerst</option>
+    </select>
+  </div>
+
+  <div class="panel">
+    <strong>Gemeinsame Einkaufsliste</strong>
+    <p class="subtitle">Wähle mehrere Rezepte aus. Die Zutaten werden gemeinsam in deine Einkaufsliste übernommen. Was bereits in deinem Vorrat ist, wird dabei ausgelassen.</p>
+    <div class="header-actions" style="margin-top:12px">
+      <button id="addSelectedButton" onclick="addSelectedToShoppingList()" disabled>＋ Ausgewählte Rezepte hinzufügen</button>
+      <button class="secondary" onclick="showShopping()">Einkaufsliste öffnen</button>
+      <button class="secondary" onclick="showInventory()">🥫 Vorrat ansehen</button>
+    </div>
+    <p id="selectedCount" class="subtitle">0 Rezepte ausgewählt</p>
+  </div>
+  <div id="recipeGrid" class="recipe-grid"></div>
+</section>
+
+<section id="detailView" class="hidden">
+  <div class="view-title">
+    <button class="secondary" onclick="showHome()">← Zurück zu den Rezepten</button>
+    <div class="header-actions">
+      <button class="secondary" onclick="editCurrentRecipe()">Bearbeiten</button>
+      <button onclick="addCurrentRecipeToShoppingList()">🛒 Zutaten hinzufügen</button>
+    </div>
+  </div>
+  <div id="recipeDetail" class="panel"></div>
+</section>
+
+<section id="formView" class="hidden">
+  <div class="view-title"><h2 id="formTitle">Neues Rezept</h2><button class="secondary" onclick="showHome()">Abbrechen</button></div>
+  <form id="recipeForm" class="panel" onsubmit="saveRecipe(event)">
+    <input type="hidden" id="recipeId">
+    <div class="form-grid">
+      <div class="field full">
+        <label for="recipeName">Name des Rezepts *</label>
+        <input id="recipeName" required placeholder="z. B. Lasagne">
+      </div>
+      <div class="field">
+        <label for="category">Kategorie *</label>
+        <select id="category" required>
+          <option value="Faschiertes">Faschiertes</option><option value="Fleisch">Fleisch</option>
+          <option value="Huhn">Huhn</option><option value="Vegetarisch">Vegetarisch</option>
+          <option value="Hauptspeise">Hauptspeise</option><option value="Fisch">Fisch</option>
+          <option value="Aufstriche">Aufstriche</option><option value="Vorspeise">Vorspeise</option>
+          <option value="Dessert">Dessert</option><option value="Beilage">Beilage</option>
+          <option value="Backen">Backen</option><option value="Frühstück">Frühstück</option>
+          <option value="Finger Food / Snacks">Finger Food / Snacks</option><option value="Sonstiges">Sonstiges</option>
+        </select>
+      </div>
+      <div class="field"><label for="recipeTime">Zubereitungszeit (Minuten)</label><input id="recipeTime" type="number" min="0" placeholder="z. B. 45"></div>
+      <div class="field"><label for="recipeServings">Portionen</label><input id="recipeServings" type="number" min="1" value="4"></div>
+      <div class="field full"><label for="recipeDescription">Kurze Beschreibung</label><textarea id="recipeDescription" rows="2" placeholder="Was macht das Rezept besonders?"></textarea></div>
+    </div>
+    <h3>Rezeptfoto</h3>
+    <div class="field">
+      <label for="recipePhoto">Foto vom Gerät auswählen</label>
+      <input id="recipePhoto" type="file" accept="image/*" onchange="previewPhoto(event)">
+      <p class="subtitle">Das Foto wird verkleinert und zusammen mit dem Rezept in deinem Browser gespeichert.</p>
+      <div id="photoPreview" class="photo-preview"></div>
+      <button type="button" id="removePhotoButton" class="secondary small hidden" onclick="removeRecipePhoto()">Foto entfernen</button>
+    </div>
+    <h3>Zutaten</h3>
+    <div id="ingredientFields"></div>
+    <button type="button" class="secondary" onclick="addIngredientField()">＋ Zutat hinzufügen</button>
+    <h3 style="margin-top:24px">Nährwerte pro Portion</h3>
+    <p class="subtitle">Trage die Nährwerte pro Portion ein (z. B. laut Verpackung oder Rezeptberechnung). Sie werden auf der Rezeptkarte und in der Detailansicht angezeigt.</p>
+    <div class="form-grid">
+      <div class="field"><label for="nutritionCalories">Kalorien (kcal)</label><input id="nutritionCalories" type="number" min="0" step="1" placeholder="z. B. 450"></div>
+      <div class="field"><label for="nutritionProtein">Eiweiß (g)</label><input id="nutritionProtein" type="number" min="0" step="0.1" placeholder="z. B. 22"></div>
+      <div class="field"><label for="nutritionCarbs">Kohlenhydrate (g)</label><input id="nutritionCarbs" type="number" min="0" step="0.1" placeholder="z. B. 48"></div>
+      <div class="field"><label for="nutritionFat">Fett (g)</label><input id="nutritionFat" type="number" min="0" step="0.1" placeholder="z. B. 16"></div>
+    </div>
+    <div id="plantPointsPreview" class="plant-preview" aria-live="polite">
+      <div>🌱 Dieses Rezept bringt dir <strong id="plantPointsValue">0</strong> Pflanzenpunkte!</div>
+      <div id="plantPointsList" class="plant-list">Füge Zutaten hinzu, um deine Pflanzenpunkte zu sehen.</div>
+      <p class="subtitle">Gezählt werden unterschiedliche pflanzliche Lebensmittel aus deiner 30-Pflanzen-Liste. Explizit angegebene Farben zählen extra.</p>
+    </div>
+    <div class="field" style="margin-top:22px"><label for="recipeSteps">Zubereitung</label><textarea id="recipeSteps" placeholder="1. Zwiebel schneiden ..."></textarea></div>
+    <div class="field"><label for="recipeNotes">Notizen</label><textarea id="recipeNotes" rows="3" placeholder="Tipps, Varianten oder persönliche Notizen"></textarea></div>
+    <button type="submit">Rezept speichern</button>
+  </form>
+</section>
+
+<section id="shoppingView" class="hidden">
+  <div class="view-title"><h2>Meine Einkaufsliste</h2><button class="secondary" onclick="showHome()">← Zurück zu den Rezepten</button></div>
+  <div class="panel">
+    <p class="subtitle">Hier stehen die Zutaten aller hinzugefügten Rezepte. Du kannst Mengen und Zutaten bearbeiten und erledigte Einkäufe abhaken.</p>
+    <div class="shopping-add">
+      <input id="newItemName" placeholder="Neue Zutat, z. B. Milch">
+      <input id="newItemAmount" placeholder="Menge">
+      <input id="newItemUnit" placeholder="Einheit">
+      <button onclick="addCustomShoppingItem()">＋ Hinzufügen</button>
+    </div>
+    <div class="shopping-summary"><span id="shoppingProgress">0 von 0 erledigt</span><span id="shoppingSources"></span></div>
+    <div class="header-actions" style="margin:14px 0"><button type="button" onclick="copyShoppingList()">📋 Einkaufsliste kopieren</button></div>
+    <div class="header-actions" style="margin:14px 0">
+      <button class="secondary small" onclick="removeCheckedItems()">Erledigte entfernen</button>
+      <button class="secondary small" onclick="uncheckAllItems()">Alle Häkchen entfernen</button>
+      <button class="danger small" onclick="clearShoppingList()">Liste leeren</button>
+    </div>
+    <div id="shoppingItems"></div>
+    <div id="shoppingEmpty" class="empty hidden">
+      <p>Deine Einkaufsliste ist noch leer.</p>
+      <p>Wähle Rezepte aus oder füge Zutaten manuell hinzu.</p>
+      <button onclick="showHome()">Rezepte auswählen</button>
+    </div>
+  </div>
+</section>
+
+<!-- Neue Vorratsansicht -->
+<section id="inventoryView" class="hidden">
+  <div class="view-title">
+    <h2>🥫 Mein Vorrat</h2>
+    <button class="secondary" onclick="showHome()">← Zurück zu den Rezepten</button>
+  </div>
+  <div class="panel">
+    <p class="subtitle">Trage hier Lebensmittel ein, die du bereits zu Hause hast. Diese Zutaten werden beim Erstellen deiner Einkaufsliste automatisch berücksichtigt.</p>
+    <div class="inventory-hint">
+      💡 Ein Lebensmittel im Vorrat wird beim Hinzufügen eines Rezepts nicht auf die Einkaufsliste gesetzt. Die eingetragene Menge dient zur Übersicht.
+    </div>
+    <div class="inventory-add">
+      <input id="newInventoryName" placeholder="Lebensmittel, z. B. Mehl">
+      <input id="newInventoryAmount" placeholder="Menge">
+      <input id="newInventoryUnit" placeholder="Einheit, z. B. kg">
+      <button onclick="addInventoryItem()">＋ Eintragen</button>
+    </div>
+    <div class="shopping-summary">
+      <span id="inventoryCount">0 Lebensmittel im Vorrat</span>
+    </div>
+    <div id="inventoryItems"></div>
+    <div id="inventoryEmpty" class="empty hidden">
+      <p>Dein Vorrat ist noch leer.</p>
+      <p>Trage Lebensmittel ein, die du bereits zu Hause hast.</p>
+    </div>
+  </div>
+</section>
+</main>
+
+<footer>Mein kleines Kochbuch · Familien-Kochbuch · Synchronisierung über Firebase Firestore.</footer>
+
+<script>
+const RECIPE_KEY = "mein-kleines-kochbuch-v1";
+const SHOPPING_KEY = "mein-kochbuch-einkaufsliste-v1";
+const INVENTORY_KEY = "mein-kochbuch-vorrat-v1";
+
+let recipes = loadRecipes();
+let shoppingList = loadShoppingList();
+let inventoryList = loadInventory();
+let selectedRecipeIds = new Set();
+let currentRecipeId = null;
+let pendingPhotoData = "";
+
+// Pflanzen aus der bereitgestellten 30-Pflanzen-Liste (PDF).
+const PLANT_TERMS = [
+"Artischocken","Auberginen","Avocado","Blumenkohl","Romanesco","Brennnesseln","Brokkoli","Fenchel","Flower Sprouts","Frühlingszwiebeln","Giersch","Grünkohl","Gurken","Haferwurzeln","Kardone","Kardy","Karotten","Kartoffeln","Klettenwurzeln","Knoblauch","Knollenziest","Stachys","Kochbananen","Kohlrabi","Kürbis","Lauch","Lotoswurzel","Mairüben","Mais","Zuckermais","Mangold","Maniok","Mönchsbart","Okra","Pak Choi","Paprika","Peperoni","Petersilienwurzeln","Puntarelle","Catalogna","Queller","Radieschen","Rettich","Rosenkohl","Rote Rüben","Rotkohl","Schalotten","Schwarzkohl","Schwarzwurzeln","Sellerieknolle","Selleriestange","Spargel","Spargelsalat","Chinesische Keule","Spinat","Stängelkohl","Cima di rapa","Steckrüben","Süßkartoffeln","Taro","Tatsoi","Tomaten","Tomatillo","Topinambur","Wasserkastanie","Weinblätter","Weißkohl","Wirsing","Yamswurzel","Zucchini","Zucchiniblüten","Zwiebeln",
+"Asia-Salate","Mizuna","Blattsenf","Batavia-Salat","Brunnenkresse","Chicorée","Chinakohl","Eichblattsalat","Eisbergsalat","Grazer Krauthäuptel","Endiviensalat","Friséesalat","Feldsalat","Kopfsalat","Kresse","Löwenzahn","Lollo Bianco","Lollo Rosso","Microgreens","Portulak","Radicchio","Römersalat","Rucola","Sprossen","Zuckerhut",
+"Algen","Austernseitlinge","Champignons","Enoki","Kräuterseitlinge","Morcheln","Parasole","Pfifferlinge","Shiitake","Steinpilze","Trüffeln",
+"Anis","Bärlauch","Basilikum","Bohnenkraut","Chili","Curry","Dill","Estragon","Fenchelsamen","Galgant","Gewürznelken","Hibiskusblüten","Holunderblüten","Ingwer","Kamille","Kapern","Kapernbeeren","Kardamom","Kerbel","Koriandersamen","Koriandergrün","Kreuzkümmel","Kümmel","Kurkuma","Lavendelblüten","Liebstöckel","Lorbeer","Majoran","Meerrettich","Minze","Muskatnuss","Mazis","Muskatblüte","Oregano","Paprikapulver","Petersilie","Pfeffer","Piment","Pimpinelle","Rosmarin","Safran","Salbei","Sauerampfer","Sauerklee","Schnittknoblauch","Schnittlauch","Schwarzkümmel","Senf","Shiso","Perilla","Sternanis","Sumach","Tamarinde","Thymian","Vanille","Wasabi","Wildkräuter","Zimt","Zitronengras","Zitronenmelisse","Zitronenverbene",
+"Adzukibohnen","Bohnen","Augenbohnen","Borlottibohnen","Cannellinibohnen","Feuerbohnen","Käferbohnen","Kidneybohnen","rote Bohnen","schwarze Bohnen","Wachtelbohnen","Pintobohnen","weiße Bohnen","Fisolen","grüne Bohnen","Edamame","Sojabohnen","grüne Sojabohnen","Erbsen","Zuckerschoten","Favabohnen","Dicke Bohnen","Kichererbsen","Linsen","Belugalinsen","Puy-Linsen","Lupinen","Mungbohnen","Schälerbsen","Tofu",
+"Amaranth","Buchweizen","Dinkel","Einkorn","Emmer","Gerste","Hafer","Hartweizen","Hirse","Kamut","Khorasan","Polenta","Naturreis","Quinoa","Roggen","Sorghum","Teff","Weizen","Wildreis","Bulgur","Grütze","Graupen","Couscous","Flocken","Grieß","Vollkornmehl","Vollkornbrot","Vollkornpasta","Vollkornnudeln",
+"Bucheckern","Cashewnüsse","Chiasamen","Erdnüsse","Erdmandeln","Hanfsamen","Haselnüsse","Kastanien","Kokosnuss","Kürbiskerne","Leinsamen","Macadamianüsse","Mandeln","Mohn","Olivenöl","Paranüsse","Pekannüsse","Pinienkerne","Pistazien","Sesam","Tahin","Sonnenblumenkerne","Walnüsse",
+"Ananas","Äpfel","Apfel","Aprikosen","Marillen","Bananen","Berberitzen","Bergamotten","Birnen","Bitterorangen","Brombeeren","Cranberrys","Cranberries","Datteln","Drachenfrucht","Pitahaya","Durian","Erdbeeren","Feigen","Gojibeeren","Granatapfel","Grapefruits","Guaven","Hagebutten","Heidelbeeren","Himbeeren","Holunderbeeren","Jackfrucht","Johannisbeeren","Jostabeeren","Kaki","Sharon","Kirschen","Kiwi","Kornelkirschen","Kumquats","Limetten","Litschis","Mandarinen","Mango","Maracuja","Passionsfrucht","Maulbeeren","Melone","Mirabellen","Mispeln","Nashi","Nektarinen","Orangen","Papau","Papaya","Pfirsiche","Pflaumen","Pomelos","Physalis","Preiselbeeren","Quitten","Rhabarber","Sanddorn","Schlehen","Stachelbeeren","Sternfrucht","Karambole","Trauben","Rosinen","Vogelbeeren","Yuzu","Zitronen","Zwetschken",
+"Grüntee","Kaffee","Kakao","Schokolade","Matcha","Oolongtee","Pu-Erh-Tee","Schwarztee","Weißer Tee",
+"Kimchi","Sauerkraut","Salzzitronen","Umeboshi","Kombucha","Miso","Nattō","Oliven","Sauerteigbrot","Tempeh"
+];
+
+function normalizePlantText(value) {
+  return String(value || "").toLocaleLowerCase("de")
+    .normalize("NFD").replace(/[\u0300-\u036f]/g, "")
+    .replace(/ß/g, "ss").replace(/[–—-]/g, " ")
+    .replace(/[^a-z0-9 ]/g, " ").replace(/\s+/g, " ").trim();
+}
+
+function plantMatches(ingredientName) {
+  const normalized = normalizePlantText(ingredientName);
+  if (!normalized) return [];
+  const sorted = [...new Set(PLANT_TERMS)].sort((a,b)=>normalizePlantText(b).length-normalizePlantText(a).length);
+  const found = [];
+  const occupied = [];
+  for (const term of sorted) {
+    const needle = normalizePlantText(term);
+    if (!needle || needle.length < 3) continue;
+    const escaped = needle.replace(/[.*+?^${}()|[\]\\]/g, "\\$&").replace(/\s+/g, "\\s+");
+    const re = new RegExp("(^| )" + escaped + "(?= |$)", "i");
+    const match = re.exec(normalized);
+    if (!match) continue;
+    const start = match.index + match[1].length;
+    const end = start + needle.length;
+    if (occupied.some(([a,b])=>start < b && end > a)) continue;
+    occupied.push([start,end]);
+    found.push({term, start, end});
+  }
+  const colorWords = ["rot","rote","roter","rotes","rotkohl","gelb","gelbe","gelber","gelbes","gruen","gruene","gruner","gruenes","violett","lila","orange","weiss","weisse","schwarz","schwarze","braun","braune"];
+  return found.map(item => {
+    const before = normalized.slice(Math.max(0,item.start-24),item.start).trim().split(" ");
+    const after = normalized.slice(item.end,item.end+24).trim().split(" ");
+    const qualifiers = [...before.slice(-2),...after.slice(0,2)].filter(w=>colorWords.includes(w));
+    return {name:item.term, key:normalizePlantText(item.term) + (qualifiers.length ? ":"+[...new Set(qualifiers)].sort().join("-") : "")};
+  });
+}
+
+function getRecipePlantScore(ingredients) {
+  const plants = new Map();
+  (ingredients || []).forEach(i => {
+    plantMatches(i.name).forEach(p => {
+      if (!plants.has(p.key)) plants.set(p.key,p.name + (p.key.includes(":") ? " ("+p.key.split(":")[1]+")" : ""));
+    });
+  });
+  return {points:plants.size, plants:[...plants.values()]};
+}
+
+function updatePlantPointsPreview() {
+  const result = getRecipePlantScore(readIngredientFields());
+  const value = document.getElementById("plantPointsValue");
+  const list = document.getElementById("plantPointsList");
+  if (!value || !list) return;
+  value.textContent = result.points;
+  list.textContent = result.plants.length ? "Erkannt: " + result.plants.join(", ") : "Noch keine passenden pflanzlichen Lebensmittel erkannt.";
+}
+
+function loadRecipes() {
+  try { const data=JSON.parse(localStorage.getItem(RECIPE_KEY)||"[]");return Array.isArray(data)?data:[]; }
+  catch { return []; }
+}
+function loadShoppingList() {
+  try { const data=JSON.parse(localStorage.getItem(SHOPPING_KEY)||"[]");return Array.isArray(data)?data:[]; }
+  catch { return []; }
+}
+function loadInventory() {
+  try { const data=JSON.parse(localStorage.getItem(INVENTORY_KEY)||"[]");return Array.isArray(data)?data:[]; }
+  catch { return []; }
+}
+function saveRecipes() {
+  try { localStorage.setItem(RECIPE_KEY,JSON.stringify(recipes)); }
+  catch { alert("Speichern nicht möglich. Der Browser-Speicher ist möglicherweise voll. Bitte verwende kleinere Fotos oder exportiere deine Daten."); }
+  if (window.kochbuchCloud?.ready) window.kochbuchCloud.saveRecipes(recipes);
+}
+function saveShoppingList() {
+  try { localStorage.setItem(SHOPPING_KEY,JSON.stringify(shoppingList)); }
+  catch { alert("Die Einkaufsliste konnte nicht gespeichert werden. Der Browser-Speicher ist möglicherweise voll."); }
+  if (window.kochbuchCloud?.ready) window.kochbuchCloud.saveShoppingList(shoppingList);
+  updateShoppingNavigation();
+}
+function saveInventory() {
+  try { localStorage.setItem(INVENTORY_KEY,JSON.stringify(inventoryList)); }
+  catch { alert("Der Vorrat konnte nicht gespeichert werden. Der Browser-Speicher ist möglicherweise voll."); }
+  if (window.kochbuchCloud?.ready) window.kochbuchCloud.saveInventory(inventoryList);
+}
+function makeId() { return Date.now().toString(36)+Math.random().toString(36).slice(2,8); }
+function escapeHTML(value) {
+  return String(value??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+}
+
+/* Einheitliche Schreibweise zum Vergleichen von Vorrat und Zutaten */
+function normalizeItemName(value) {
+  return String(value||"").toLocaleLowerCase("de")
+    .normalize("NFD").replace(/[\u0300-\u036f]/g,"")
+    .replace(/ß/g,"ss")
+    .replace(/[^a-z0-9]/g,"")
+    .trim();
+}
+function isInInventory(name) {
+  const normalized=normalizeItemName(name);
+  if (!normalized) return false;
+  return inventoryList.some(item=>normalizeItemName(item.name)===normalized);
+}
+
+function showView(viewId) {
+  ["homeView","detailView","formView","shoppingView","inventoryView"].forEach(id =>
+    document.getElementById(id).classList.toggle("hidden",id!==viewId)
+  );
+  window.scrollTo({top:0,behavior:"smooth"});
+}
+function showHome() { showView("homeView");renderRecipes(); }
+function showShopping() { renderShoppingList();showView("shoppingView"); }
+function showInventory() { renderInventory();showView("inventoryView"); }
+function updateShoppingNavigation() {
+  const n=shoppingList.filter(i=>!i.checked).length;
+  document.getElementById("shoppingNav").textContent=`🛒 Einkaufsliste (${n})`;
+}
+
+function addInventoryItem() {
+  const name=document.getElementById("newInventoryName");
+  const amount=document.getElementById("newInventoryAmount");
+  const unit=document.getElementById("newInventoryUnit");
+  const cleanName=name.value.trim();
+  if (!cleanName) { alert("Bitte gib ein Lebensmittel ein.");name.focus();return; }
+  if (isInInventory(cleanName)) { alert("Dieses Lebensmittel steht bereits in deinem Vorrat.");name.focus();return; }
+
+  inventoryList.push({
+    id:makeId(),
+    name:cleanName,
+    amount:amount.value.trim(),
+    unit:unit.value.trim()
+  });
+
+  // Offene Einkäufe mit genau demselben Namen aus der Einkaufsliste entfernen.
+  const normalized=normalizeItemName(cleanName);
+  const previousLength=shoppingList.length;
+  shoppingList=shoppingList.filter(item=>item.checked || normalizeItemName(item.name)!==normalized);
+  if (shoppingList.length!==previousLength) saveShoppingList();
+
+  name.value="";amount.value="";unit.value="";
+  saveInventory();
+  renderInventory();
+  name.focus();
+}
+function updateInventoryItem(id,field,value) {
+  const item=inventoryList.find(x=>x.id===id);
+  if (!item) return;
+  if (field==="name") {
+    const clean=value.trim();
+    if (!clean) { alert("Der Name darf nicht leer sein.");renderInventory();return; }
+    const duplicate=inventoryList.some(x=>x.id!==id && normalizeItemName(x.name)===normalizeItemName(clean));
+    if (duplicate) { alert("Dieses Lebensmittel ist bereits im Vorrat vorhanden.");renderInventory();return; }
+    item.name=clean;
+  } else if (field==="amount" || field==="unit") {
+    item[field]=value;
+  }
+  saveInventory();
+  renderInventory();
+}
+function deleteInventoryItem(id) {
+  inventoryList=inventoryList.filter(x=>x.id!==id);
+  saveInventory();
+  renderInventory();
+}
+function renderInventory() {
+  const container=document.getElementById("inventoryItems");
+  const empty=document.getElementById("inventoryEmpty");
+  const count=document.getElementById("inventoryCount");
+  if (!container || !empty || !count) return;
+
+  count.textContent=`${inventoryList.length} ${inventoryList.length===1?"Lebensmittel":"Lebensmittel"} im Vorrat`;
+  if (!inventoryList.length) {
+    container.innerHTML="";
+    empty.classList.remove("hidden");
+    return;
+  }
+  empty.classList.add("hidden");
+  container.innerHTML=inventoryList.map(item=>`
+    <div class="inventory-row" data-id="${escapeHTML(item.id)}">
+      <input class="inventory-name" aria-label="Lebensmittel" value="${escapeHTML(item.name)}"
+        onchange="updateInventoryItem('${item.id}','name',this.value)">
+      <input aria-label="Menge" placeholder="Menge" value="${escapeHTML(item.amount||"")}"
+        onchange="updateInventoryItem('${item.id}','amount',this.value)">
+      <input aria-label="Einheit" placeholder="Einheit" value="${escapeHTML(item.unit||"")}"
+        onchange="updateInventoryItem('${item.id}','unit',this.value)">
+      <button class="danger small" aria-label="Lebensmittel löschen" onclick="deleteInventoryItem('${item.id}')">×</button>
+    </div>`).join("");
+}
+
+function renderNutritionSummary(nutrition) {
+  if (!nutrition) return "";
+  const items=[["Kalorien",nutrition.calories,"kcal"],["Eiweiß",nutrition.protein,"g"],["Kohlenhydrate",nutrition.carbs,"g"],["Fett",nutrition.fat,"g"]]
+    .filter(item=>item[1]!==""&&item[1]!==null&&item[1]!==undefined);
+  if (!items.length) return "";
+  return `<div class="nutrition-summary">${items.map(([label,value,unit])=>`<span class="nutrition-chip">${label}<strong>${escapeHTML(value)} ${unit}</strong></span>`).join("")}</div>`;
+}
+function readNutritionFields() {
+  const value=id=>document.getElementById(id).value;
+  return {calories:value("nutritionCalories"),protein:value("nutritionProtein"),carbs:value("nutritionCarbs"),fat:value("nutritionFat")};
+}
+function renderRecipes() {
+  const grid=document.getElementById("recipeGrid");
+  const search=document.getElementById("searchInput").value.trim().toLowerCase();
+  const category=document.getElementById("categoryFilter").value;
+  const sort=document.getElementById("sortFilter").value;
+  let filtered=recipes.filter(r=>{
+    const match=(r.name||"").toLowerCase().includes(search)||(r.description||"").toLowerCase().includes(search)||(r.ingredients||[]).some(i=>(i.name||"").toLowerCase().includes(search));
+    return match&&(!category||r.category===category);
+  });
+  if (sort==="name") filtered.sort((a,b)=>(a.name||"").localeCompare(b.name||"","de"));
+  if (sort==="newest") filtered.sort((a,b)=>(b.createdAt||0)-(a.createdAt||0));
+  if (sort==="favorites") filtered.sort((a,b)=>Number(b.favorite)-Number(a.favorite));
+  if (!filtered.length) {
+    grid.innerHTML=`<div class="empty" style="grid-column:1/-1"><p>${recipes.length?"Keine passenden Rezepte gefunden.":"Du hast noch keine Rezepte gespeichert."}</p><button onclick="openNewRecipe()">＋ Rezept erstellen</button></div>`;
+  } else {
+    grid.innerHTML=filtered.map(r=>`
+      <article class="recipe-card">
+        ${r.photo?`<img class="recipe-photo" src="${r.photo}" alt="Foto von ${escapeHTML(r.name)}">`:`<div class="photo-placeholder">🍽️</div>`}
+        <div class="recipe-card-top">
+          <label class="recipe-select"><input type="checkbox" ${selectedRecipeIds.has(r.id)?"checked":""} onchange="toggleRecipeSelection('${r.id}',this.checked)">Für Einkaufsliste auswählen</label>
+          <h3>${escapeHTML(r.name)}</h3>
+          <span class="category-tag">${escapeHTML(r.category||"Sonstiges")}</span>
+          <p>${escapeHTML(r.description||"Ein leckeres Rezept für deine Sammlung.")}</p>
+          <p>⏱ ${r.time?escapeHTML(r.time)+" Minuten":"Keine Zeitangabe"} · 🍽 ${escapeHTML(r.servings||4)} Portionen</p>
+          <p>${(r.ingredients||[]).length} Zutaten</p>
+          <div class="plant-points-badge">🌱 ${getRecipePlantScore(r.ingredients||[]).points} Pflanzenpunkte</div>
+          ${renderNutritionSummary(r.nutrition)}
+        </div>
+        <div class="recipe-card-bottom">
+          <button class="secondary small" onclick="showRecipe('${r.id}')">Rezept ansehen</button>
+          <div class="recipe-actions">
+            <button class="secondary small" title="Favorit" onclick="toggleFavorite('${r.id}')">${r.favorite?"♥":"♡"}</button>
+            <button class="secondary small" title="Bearbeiten" onclick="editRecipe('${r.id}')">✎</button>
+            <button class="danger small" title="Löschen" onclick="deleteRecipe('${r.id}')">×</button>
+          </div>
+        </div>
+      </article>`).join("");
+  }
+  updateSelectedCount();
+}
+function toggleRecipeSelection(id,checked) {
+  if (checked) selectedRecipeIds.add(id);else selectedRecipeIds.delete(id);
+  updateSelectedCount();
+}
+function updateSelectedCount() {
+  const n=selectedRecipeIds.size;
+  document.getElementById("selectedCount").textContent=`${n} ${n===1?"Rezept":"Rezepte"} ausgewählt`;
+  document.getElementById("addSelectedButton").disabled=n===0;
+}
+function toggleFavorite(id) {
+  const r=recipes.find(x=>x.id===id);
+  if (!r) return;
+  r.favorite=!r.favorite;saveRecipes();renderRecipes();
+}
+function resetPhotoEditor(photo="") {
+  pendingPhotoData=photo||"";
+  document.getElementById("recipePhoto").value="";
+  renderPhotoPreview();
+}
+function renderPhotoPreview() {
+  const box=document.getElementById("photoPreview");
+  const remove=document.getElementById("removePhotoButton");
+  box.innerHTML=pendingPhotoData?`<img src="${pendingPhotoData}" alt="Vorschau des Rezeptfotos">`:`<p class="subtitle">Noch kein Foto ausgewählt.</p>`;
+  remove.classList.toggle("hidden",!pendingPhotoData);
+}
+function previewPhoto(event) {
+  const file=event.target.files&&event.target.files[0];
+  if (!file) return;
+  if (!file.type.startsWith("image/")) { alert("Bitte wähle eine Bilddatei aus.");event.target.value="";return; }
+  const reader=new FileReader();
+  reader.onload=()=>{
+    const img=new Image();
+    img.onload=()=>{
+      const maxSide=1000;
+      const scale=Math.min(1,maxSide/Math.max(img.width,img.height));
+      const canvas=document.createElement("canvas");
+      canvas.width=Math.max(1,Math.round(img.width*scale));
+      canvas.height=Math.max(1,Math.round(img.height*scale));
+      canvas.getContext("2d").drawImage(img,0,0,canvas.width,canvas.height);
+      let quality=0.72;
+      let encoded=canvas.toDataURL("image/jpeg",quality);
+      while (encoded.length>720000&&quality>0.30) { quality-=0.08;encoded=canvas.toDataURL("image/jpeg",quality); }
+      if (encoded.length>720000) { alert("Das Foto ist auch nach der Verkleinerung zu groß. Bitte wähle ein kleineres Bild.");pendingPhotoData=""; }
+      else pendingPhotoData=encoded;
+      renderPhotoPreview();
+    };
+    img.onerror=()=>alert("Das Bild konnte nicht gelesen werden.");
+    img.src=reader.result;
+  };
+  reader.readAsDataURL(file);
+}
+function removeRecipePhoto() {
+  pendingPhotoData="";
+  document.getElementById("recipePhoto").value="";
+  renderPhotoPreview();
+}
+function openNewRecipe() {
+  currentRecipeId=null;
+  document.getElementById("recipeForm").reset();
+  document.getElementById("recipeId").value="";
+  document.getElementById("recipeServings").value=4;
+  ["nutritionCalories","nutritionProtein","nutritionCarbs","nutritionFat"].forEach(id=>document.getElementById(id).value="");
+  document.getElementById("formTitle").textContent="Neues Rezept";
+  document.getElementById("ingredientFields").innerHTML="";
+  addIngredientField();addIngredientField();
+  resetPhotoEditor("");
+  showView("formView");
+}
+function addIngredientField(ingredient={}) {
+  const row=document.createElement("div");
+  row.className="ingredient-row";
+  row.innerHTML=`
+    <input class="ingredient-name" placeholder="Zutat" aria-label="Zutat" value="${escapeHTML(ingredient.name||"")}">
+    <input class="ingredient-amount" placeholder="Menge" aria-label="Menge" value="${escapeHTML(ingredient.amount||"")}">
+    <input class="ingredient-unit" placeholder="Einheit" aria-label="Einheit" value="${escapeHTML(ingredient.unit||"")}">
+    <button type="button" class="danger small" aria-label="Zutat entfernen">×</button>`;
+  row.querySelector("button").addEventListener("click",()=>row.remove());
+  document.getElementById("ingredientFields").appendChild(row);
+  row.querySelector(".ingredient-name").addEventListener("input",updatePlantPointsPreview);
+  updatePlantPointsPreview();
+}
+function readIngredientFields() {
+  return [...document.querySelectorAll("#ingredientFields .ingredient-row")].map(row=>({
+    name:row.querySelector(".ingredient-name").value.trim(),
+    amount:row.querySelector(".ingredient-amount").value.trim(),
+    unit:row.querySelector(".ingredient-unit").value.trim()
+  })).filter(i=>i.name);
+}
+function saveRecipe(event) {
+  event.preventDefault();
+  const id=document.getElementById("recipeId").value||makeId();
+  const old=recipes.find(r=>r.id===id);
+  const ingredients=readIngredientFields();
+  const plantScore=getRecipePlantScore(ingredients);
+  const recipe={
+    id,name:document.getElementById("recipeName").value.trim(),
+    category:document.getElementById("category").value,
+    time:document.getElementById("recipeTime").value,
+    servings:Math.max(1,Number(document.getElementById("recipeServings").value)||4),
+    description:document.getElementById("recipeDescription").value.trim(),
+    ingredients,plantPoints:plantScore.points,plantFoods:plantScore.plants,
+    nutrition:readNutritionFields(),
+    steps:document.getElementById("recipeSteps").value.trim(),
+    notes:document.getElementById("recipeNotes").value.trim(),
+    favorite:old?old.favorite:false,
+    createdAt:old?old.createdAt:Date.now(),
+    photo:pendingPhotoData||""
+  };
+  if (old) recipes=recipes.map(r=>r.id===id?recipe:r);else recipes.push(recipe);
+  saveRecipes();showHome();
+}
+function editRecipe(id) {
+  const r=recipes.find(x=>x.id===id);
+  if (!r) return;
+  currentRecipeId=id;
+  document.getElementById("recipeId").value=id;
+  document.getElementById("recipeName").value=r.name||"";
+  document.getElementById("category").value=r.category||"Sonstiges";
+  if (!document.getElementById("category").value) document.getElementById("category").value="Sonstiges";
+  document.getElementById("recipeTime").value=r.time||"";
+  document.getElementById("recipeServings").value=r.servings||4;
+  document.getElementById("recipeDescription").value=r.description||"";
+  document.getElementById("nutritionCalories").value=r.nutrition?.calories??"";
+  document.getElementById("nutritionProtein").value=r.nutrition?.protein??"";
+  document.getElementById("nutritionCarbs").value=r.nutrition?.carbs??"";
+  document.getElementById("nutritionFat").value=r.nutrition?.fat??"";
+  document.getElementById("recipeSteps").value=r.steps||"";
+  document.getElementById("recipeNotes").value=r.notes||"";
+  document.getElementById("formTitle").textContent="Rezept bearbeiten";
+  document.getElementById("ingredientFields").innerHTML="";
+  (r.ingredients||[]).forEach(addIngredientField);
+  if (!(r.ingredients||[]).length) addIngredientField();
+  resetPhotoEditor(r.photo||"");
+  showView("formView");
+}
+function editCurrentRecipe() { if (currentRecipeId) editRecipe(currentRecipeId); }
+function deleteRecipe(id) {
+  const r=recipes.find(x=>x.id===id);
+  if (!r) return;
+  if (!confirm(`Möchtest du „${r.name}“ wirklich löschen?`)) return;
+  recipes=recipes.filter(x=>x.id!==id);
+  selectedRecipeIds.delete(id);
+  saveRecipes();renderRecipes();
+}
+function showRecipe(id) {
+  const r=recipes.find(x=>x.id===id);
+  if (!r) return;
+  currentRecipeId=id;
+  document.getElementById("recipeDetail").innerHTML=`
+    <h2>${escapeHTML(r.name)}</h2>
+    <span class="category-tag">${escapeHTML(r.category||"Sonstiges")}</span>
+    ${r.photo?`<img class="detail-photo" src="${r.photo}" alt="Foto von ${escapeHTML(r.name)}">`:""}
+    <div class="detail-meta">⏱ ${r.time?escapeHTML(r.time)+" Minuten":"Keine Zeitangabe"} · 🍽 ${escapeHTML(r.servings||4)} Portionen</div>
+    <div class="plant-points-badge">🌱 ${getRecipePlantScore(r.ingredients||[]).points} Pflanzenpunkte in diesem Gericht</div>
+    ${renderNutritionSummary(r.nutrition)}
+    ${r.description?`<p>${escapeHTML(r.description)}</p>`:""}
+    <div class="detail-columns">
+      <div><h3>Zutaten</h3>
+        <p class="subtitle">Hake Zutaten ab oder füge sie der Einkaufsliste hinzu.</p>
+        ${(r.ingredients||[]).map(i=>`<label class="ingredient-check"><input type="checkbox"><span>${escapeHTML([i.amount,i.unit,i.name].filter(Boolean).join(" "))}</span></label>`).join("")||"<p>Noch keine Zutaten eingetragen.</p>"}
+        <button onclick="addCurrentRecipeToShoppingList()">🛒 Zutaten zur Einkaufsliste</button>
+      </div>
+      <div><h3>Zubereitung</h3><div class="steps">${escapeHTML(r.steps||"Noch keine Zubereitung eingetragen.")}</div>
+        ${r.notes?`<h3>Notizen</h3><div class="steps">${escapeHTML(r.notes)}</div>`:""}
+      </div>
+    </div>`;
+  showView("detailView");
+}
+
+/* Beim Hinzufügen von Rezepten werden Vorratszutaten ausgelassen. */
+function addSelectedToShoppingList() {
+  const selected=recipes.filter(r=>selectedRecipeIds.has(r.id));
+  if (!selected.length) return;
+  let added=0;
+  let alreadyHave=0;
+  selected.forEach(r=>(r.ingredients||[]).forEach(i=>{
+    if (!i.name||!i.name.trim()) return;
+    if (isInInventory(i.name)) { alreadyHave++;return; }
+    shoppingList.push({id:makeId(),name:i.name,amount:i.amount||"",unit:i.unit||"",source:r.name,checked:false});
+    added++;
+  }));
+  if (!added&&!alreadyHave) { alert("Die ausgewählten Rezepte enthalten noch keine Zutaten.");return; }
+  saveShoppingList();
+  selectedRecipeIds.clear();
+  renderRecipes();
+  showShopping();
+  if (alreadyHave) {
+    alert(`${added} Zutaten wurden zur Einkaufsliste hinzugefügt. ${alreadyHave} Zutaten sind bereits in deinem Vorrat und wurden ausgelassen.`);
+  }
+}
+function addCurrentRecipeToShoppingList() {
+  if (!currentRecipeId) return;
+  selectedRecipeIds=new Set([currentRecipeId]);
+  addSelectedToShoppingList();
+}
+function renderShoppingList() {
+  const container=document.getElementById("shoppingItems");
+  const empty=document.getElementById("shoppingEmpty");
+  if (!shoppingList.length) {
+    container.innerHTML="";empty.classList.remove("hidden");
+  } else {
+    empty.classList.add("hidden");
+    container.innerHTML=shoppingList.map(i=>`
+      <div class="shopping-row ${i.checked?"checked":""}" data-id="${escapeHTML(i.id)}">
+        <input type="checkbox" aria-label="Als erledigt markieren" ${i.checked?"checked":""} onchange="toggleShoppingItem('${i.id}',this.checked)">
+        <input class="item-name" aria-label="Zutat" value="${escapeHTML(i.name)}" onchange="updateShoppingItem('${i.id}','name',this.value)">
+        <input aria-label="Menge" placeholder="Menge" value="${escapeHTML(i.amount||"")}" onchange="updateShoppingItem('${i.id}','amount',this.value)">
+        <input aria-label="Einheit" placeholder="Einheit" value="${escapeHTML(i.unit||"")}" onchange="updateShoppingItem('${i.id}','unit',this.value)">
+        <span class="source">${escapeHTML(i.source||"Eigener Eintrag")}</span>
+        <button class="danger small" aria-label="Zutat löschen" onclick="deleteShoppingItem('${i.id}')">×</button>
+      </div>`).join("");
+  }
+  const checked=shoppingList.filter(i=>i.checked).length;
+  document.getElementById("shoppingProgress").textContent=`${checked} von ${shoppingList.length} erledigt`;
+  const sources=[...new Set(shoppingList.map(i=>i.source).filter(Boolean))];
+  document.getElementById("shoppingSources").textContent=sources.length?`Rezepte: ${sources.join(", ")}`:"Manuell erstellte Liste";
+  updateShoppingNavigation();
+}
+async function copyShoppingList() {
+  const remainingItems=shoppingList.filter(item=>!item.checked);
+  if (!remainingItems.length) { alert("Es gibt keine offenen Einträge zum Kopieren.");return; }
+  const text=remainingItems.map(item=>{
+    const quantity=[item.amount,item.unit].filter(Boolean).join(" ");
+    return `${quantity?quantity+" ":""}${item.name}`;
+  }).join("\n");
+  try {
+    if (navigator.clipboard&&window.isSecureContext) await navigator.clipboard.writeText(text);
+    else {
+      const field=document.createElement("textarea");
+      field.value=text;field.setAttribute("readonly","");
+      field.style.position="fixed";field.style.left="-9999px";
+      document.body.appendChild(field);field.select();
+      const copied=document.execCommand("copy");field.remove();
+      if (!copied) throw new Error("Kopieren nicht möglich");
+    }
+    alert("Deine offenen Einkäufe wurden als Liste kopiert. Du kannst sie jetzt in deine Notizen-App einfügen.");
+  } catch { alert("Die Einkaufsliste konnte leider nicht automatisch kopiert werden. Bitte versuche es in einem aktuellen Browser erneut."); }
+}
+function toggleShoppingItem(id,checked) {
+  const i=shoppingList.find(x=>x.id===id);
+  if (!i) return;
+  i.checked=checked;saveShoppingList();renderShoppingList();
+}
+function updateShoppingItem(id,field,value) {
+  const i=shoppingList.find(x=>x.id===id);
+  if (!i) return;
+  i[field]=value;saveShoppingList();
+}
+function deleteShoppingItem(id) {
+  shoppingList=shoppingList.filter(i=>i.id!==id);
+  saveShoppingList();renderShoppingList();
+}
+function addCustomShoppingItem() {
+  const name=document.getElementById("newItemName");
+  const amount=document.getElementById("newItemAmount");
+  const unit=document.getElementById("newItemUnit");
+  if (!name.value.trim()) { alert("Bitte gib eine Zutat ein.");name.focus();return; }
+  if (isInInventory(name.value.trim())) {
+    alert("Dieses Lebensmittel steht bereits in deinem Vorrat und muss daher nicht auf die Einkaufsliste.");
+    name.focus();return;
+  }
+  shoppingList.push({id:makeId(),name:name.value.trim(),amount:amount.value.trim(),unit:unit.value.trim(),source:"",checked:false});
+  name.value="";amount.value="";unit.value="";
+  saveShoppingList();renderShoppingList();name.focus();
+}
+function removeCheckedItems() {
+  shoppingList=shoppingList.filter(i=>!i.checked);
+  saveShoppingList();renderShoppingList();
+}
+function uncheckAllItems() {
+  shoppingList.forEach(i=>i.checked=false);
+  saveShoppingList();renderShoppingList();
+}
+function clearShoppingList() {
+  if (!shoppingList.length) return;
+  if (!confirm("Möchtest du die gesamte Einkaufsliste löschen?")) return;
+  shoppingList=[];saveShoppingList();renderShoppingList();
+}
+
+function exportData() {
+  const data={version:4,exportedAt:new Date().toISOString(),recipes,shoppingList,inventoryList};
+  const blob=new Blob([JSON.stringify(data,null,2)],{type:"application/json"});
+  const url=URL.createObjectURL(blob);
+  const a=document.createElement("a");
+  a.href=url;a.download="mein-kochbuch-backup.json";a.click();
+  URL.revokeObjectURL(url);
+}
+function importData(event) {
+  const file=event.target.files[0];
+  if (!file) return;
+  const reader=new FileReader();
+  reader.onload=()=>{
+    try {
+      const data=JSON.parse(reader.result);
+      const incomingRecipes=Array.isArray(data)?data:data.recipes;
+      const incomingShopping=Array.isArray(data)?null:data.shoppingList;
+      const incomingInventory=Array.isArray(data)?null:(data.inventoryList||data.inventory);
+      if (!Array.isArray(incomingRecipes)) throw new Error("Ungültiges Format");
+      if (!confirm("Importieren? Die vorhandenen Rezepte werden ersetzt.")) { event.target.value="";return; }
+      recipes=incomingRecipes.map(r=>({...r,id:r.id||makeId(),ingredients:Array.isArray(r.ingredients)?r.ingredients:[],servings:r.servings||4,photo:r.photo||""}));
+      if (Array.isArray(incomingShopping)) shoppingList=incomingShopping.map(i=>({...i,id:i.id||makeId(),checked:Boolean(i.checked)}));
+      if (Array.isArray(incomingInventory)) inventoryList=incomingInventory.map(i=>({...i,id:i.id||makeId()}));
+      saveRecipes();saveShoppingList();saveInventory();selectedRecipeIds.clear();
+      showHome();alert("Import erfolgreich!");
+    } catch { alert("Die Datei konnte nicht importiert werden. Bitte überprüfe die JSON-Datei."); }
+    event.target.value="";
+  };
+  reader.readAsText(file);
+}
+
+updateShoppingNavigation();
+renderRecipes();
+updatePlantPointsPreview();
+renderInventory();
+
+// Firebase-Listener aktualisieren die Kochbuch-Ansichten.
+window.__getLocalRecipes=()=>recipes;
+window.__getLocalShopping=()=>shoppingList;
+window.__getLocalInventory=()=>inventoryList;
+
+window.__setCloudRecipes=function(items) {
+  recipes=items;
+  try { localStorage.setItem(RECIPE_KEY,JSON.stringify(recipes)); } catch {}
+  renderRecipes();
+  if (currentRecipeId) showRecipe(currentRecipeId);
+};
+window.__setCloudShopping=function(items) {
+  shoppingList=items;
+  try { localStorage.setItem(SHOPPING_KEY,JSON.stringify(shoppingList)); } catch {}
+  updateShoppingNavigation();
+  if (!document.getElementById("shoppingView").classList.contains("hidden")) renderShoppingList();
+};
+window.__setCloudInventory=function(items) {
+  inventoryList=items;
+  try { localStorage.setItem(INVENTORY_KEY,JSON.stringify(inventoryList)); } catch {}
+  renderInventory();
+};
+
+// Familienkonto-Fenster öffnen und schließen
+const accountToggle=document.getElementById("accountToggle");
+const accountPanel=document.getElementById("cloudSetupPanel");
+accountToggle.addEventListener("click",event=>{
+  event.stopPropagation();
+  const isOpening=accountPanel.classList.contains("hidden");
+  accountPanel.classList.toggle("hidden");
+  accountToggle.setAttribute("aria-expanded",String(isOpening));
+});
+accountPanel.addEventListener("click",event=>event.stopPropagation());
+document.addEventListener("click",()=>{
+  accountPanel.classList.add("hidden");
+  accountToggle.setAttribute("aria-expanded","false");
+});
+document.addEventListener("keydown",event=>{
+  if (event.key==="Escape") {
+    accountPanel.classList.add("hidden");
+    accountToggle.setAttribute("aria-expanded","false");
+  }
+});
+</script>
+
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/12.7.0/firebase-app.js";
+import {
+  getAuth,onAuthStateChanged,createUserWithEmailAndPassword,
+  signInWithEmailAndPassword,signOut
+} from "https://www.gstatic.com/firebasejs/12.7.0/firebase-auth.js";
+import {
+  getFirestore,collection,doc,onSnapshot,getDocs,writeBatch
+} from "https://www.gstatic.com/firebasejs/12.7.0/firebase-firestore.js";
+
+/* Firebase-Konfiguration für das Familien-Kochbuch. */
+const firebaseConfig={
+  apiKey:"AIzaSyDn_-DwtyL-kR-vHZ-WeRavAJMbtUCEh14",
+  authDomain:"kochbuch-b6605.firebaseapp.com",
+  projectId:"kochbuch-b6605",
+  storageBucket:"kochbuch-b6605.firebasestorage.app",
+  messagingSenderId:"486702487405",
+  appId:"1:486702487405:web:fbbc09a40bbfad4dc56c64",
+  measurementId:"G-S0XXY1YVKF"
+};
+const FAMILY_ID="kochbuch";
+
+const statusEl=document.getElementById("cloudStatus");
+const badgeEl=document.getElementById("syncBadge");
+const loginButton=document.getElementById("loginButton");
+const registerButton=document.getElementById("registerButton");
+const logoutButton=document.getElementById("logoutButton");
+const emailEl=document.getElementById("authEmail");
+const passwordEl=document.getElementById("authPassword");
+const configReady=Boolean(firebaseConfig.apiKey&&firebaseConfig.authDomain&&firebaseConfig.projectId&&firebaseConfig.appId&&FAMILY_ID);
+
+function status(message,connected=false) {
+  statusEl.textContent=message;
+  badgeEl.textContent=connected?"☁ Synchronisiert":"☁ Nicht verbunden";
+  badgeEl.style.background=connected?"#e8f0e5":"";
+  badgeEl.style.color=connected?"#426342":"";
+}
+function setAuthButtons(user) {
+  loginButton.classList.toggle("hidden",!!user);
+  registerButton.classList.toggle("hidden",!!user);
+  logoutButton.classList.toggle("hidden",!user);
+  emailEl.disabled=!!user;
+  passwordEl.disabled=!!user;
+}
+
+if (!configReady) {
+  status("Bitte zuerst Firebase-Projektwerte und eine Familien-ID in diesem HTML eintragen. Bis dahin bleibt die lokale Speicherung aktiv.");
+} else {
+  try {
+    const app=initializeApp(firebaseConfig);
+    const auth=getAuth(app);
+    const db=getFirestore(app);
+
+    let stopRecipes=null;
+    let stopShopping=null;
+    let stopInventory=null;
+    let loadingRecipes=false;
+    let loadingShopping=false;
+    let loadingInventory=false;
+
+    const recipesRef=collection(db,"families",FAMILY_ID,"recipes");
+    const shoppingRef=collection(db,"families",FAMILY_ID,"shoppingItems");
+    const inventoryRef=collection(db,"families",FAMILY_ID,"inventoryItems");
+
+    async function importLocalIfCloudIsEmpty(ref,localItems) {
+      const existing=await getDocs(ref);
+      if (!existing.empty||!Array.isArray(localItems)||localItems.length===0) return false;
+      const batch=writeBatch(db);
+      localItems.forEach(item=>{
+        if (item&&item.id) batch.set(doc(ref,String(item.id)),item);
+      });
+      await batch.commit();
+      return true;
+    }
+
+    function beginSync(user) {
+      if (stopRecipes) stopRecipes();
+      if (stopShopping) stopShopping();
+      if (stopInventory) stopInventory();
+
+      status("Angemeldet als "+user.email+" – Familien-Daten werden geladen …");
+
+      let firstRecipeSnapshot=true;
+      let firstShoppingSnapshot=true;
+      let firstInventorySnapshot=true;
+
+      stopRecipes=onSnapshot(recipesRef,async snapshot=>{
+        if (firstRecipeSnapshot) {
+          firstRecipeSnapshot=false;
+          if (snapshot.empty) {
+            try {
+              const local=window.__getLocalRecipes?.()||[];
+              if (local.length) {
+                loadingRecipes=true;
+                status("Deine vorhandenen Rezepte werden einmalig in die Familien-Cloud übertragen …");
+                await importLocalIfCloudIsEmpty(recipesRef,local);
+                return;
+              }
+            } catch(error) { status("Import der vorhandenen Rezepte fehlgeschlagen: "+error.message); }
+          }
+        }
+        loadingRecipes=true;
+        window.__setCloudRecipes?.(snapshot.docs.map(d=>d.data()));
+        loadingRecipes=false;
+        status("Familien-Kochbuch ist verbunden und synchronisiert.",true);
+      },error=>{
+        loadingRecipes=false;
+        status("Fehler beim Laden der Rezepte: "+error.message);
+      });
+
+      stopShopping=onSnapshot(shoppingRef,async snapshot=>{
+        if (firstShoppingSnapshot) {
+          firstShoppingSnapshot=false;
+          if (snapshot.empty) {
+            try {
+              const local=window.__getLocalShopping?.()||[];
+              if (local.length) {
+                loadingShopping=true;
+                status("Deine vorhandene Einkaufsliste wird einmalig übertragen …");
+                await importLocalIfCloudIsEmpty(shoppingRef,local);
+                return;
+              }
+            } catch(error) { status("Import der Einkaufsliste fehlgeschlagen: "+error.message); }
+          }
+        }
+        loadingShopping=true;
+        window.__setCloudShopping?.(snapshot.docs.map(d=>d.data()));
+        loadingShopping=false;
+        status("Familien-Kochbuch ist verbunden und synchronisiert.",true);
+      },error=>{
+        loadingShopping=false;
+        status("Fehler beim Laden der Einkaufsliste: "+error.message);
+      });
+
+      stopInventory=onSnapshot(inventoryRef,async snapshot=>{
+        if (firstInventorySnapshot) {
+          firstInventorySnapshot=false;
+          if (snapshot.empty) {
+            try {
+              const local=window.__getLocalInventory?.()||[];
+              if (local.length) {
+                loadingInventory=true;
+                status("Dein vorhandener Vorrat wird einmalig in die Familien-Cloud übertragen …");
+                await importLocalIfCloudIsEmpty(inventoryRef,local);
+                return;
+              }
+            } catch(error) { status("Import des Vorrats fehlgeschlagen: "+error.message); }
+          }
+        }
+        loadingInventory=true;
+        window.__setCloudInventory?.(snapshot.docs.map(d=>d.data()));
+        loadingInventory=false;
+        status("Familien-Kochbuch ist verbunden und synchronisiert.",true);
+      },error=>{
+        loadingInventory=false;
+        status("Fehler beim Laden des Vorrats: "+error.message);
+      });
+    }
+
+    window.kochbuchCloud={
+      ready:true,
+      async saveRecipes(items) {
+        if (!auth.currentUser||loadingRecipes) return;
+        try {
+          const batch=writeBatch(db);
+          const keep=new Set(items.map(item=>item.id));
+          items.forEach(item=>batch.set(doc(recipesRef,item.id),item));
+          const existing=await getDocs(recipesRef);
+          existing.docs.forEach(d=>{if (!keep.has(d.id)) batch.delete(d.ref);});
+          await batch.commit();
+        } catch(error) { status("Rezept-Synchronisierung fehlgeschlagen: "+error.message); }
+      },
+      async saveShoppingList(items) {
+        if (!auth.currentUser||loadingShopping) return;
+        try {
+          const batch=writeBatch(db);
+          const keep=new Set(items.map(item=>item.id));
+          items.forEach(item=>batch.set(doc(shoppingRef,item.id),item));
+          const existing=await getDocs(shoppingRef);
+          existing.docs.forEach(d=>{if (!keep.has(d.id)) batch.delete(d.ref);});
+          await batch.commit();
+        } catch(error) { status("Einkaufslisten-Synchronisierung fehlgeschlagen: "+error.message); }
+      },
+      async saveInventory(items) {
+        if (!auth.currentUser||loadingInventory) return;
+        try {
+          const batch=writeBatch(db);
+          const keep=new Set(items.map(item=>item.id));
+          items.forEach(item=>batch.set(doc(inventoryRef,item.id),item));
+          const existing=await getDocs(inventoryRef);
+          existing.docs.forEach(d=>{if (!keep.has(d.id)) batch.delete(d.ref);});
+          await batch.commit();
+        } catch(error) { status("Vorrat-Synchronisierung fehlgeschlagen: "+error.message); }
+      }
+    };
+
+    loginButton.addEventListener("click",async()=>{
+      try { await signInWithEmailAndPassword(auth,emailEl.value.trim(),passwordEl.value); }
+      catch(error) { status("Anmeldung fehlgeschlagen: "+error.message); }
+    });
+    registerButton.addEventListener("click",async()=>{
+      try {
+        await createUserWithEmailAndPassword(auth,emailEl.value.trim(),passwordEl.value);
+        status("Konto erstellt. Falls die Firestore-Regeln deine E-Mail noch nicht freigeben, ergänze sie dort als Familienmitglied.");
+      } catch(error) { status("Konto konnte nicht erstellt werden: "+error.message); }
+    });
+    logoutButton.addEventListener("click",async()=>{
+      if (stopRecipes) stopRecipes();
+      if (stopShopping) stopShopping();
+      if (stopInventory) stopInventory();
+      await signOut(auth);
+    });
+
+    onAuthStateChanged(auth,user=>{
+      setAuthButtons(user);
+      if (user) beginSync(user);
+      else {
+        if (stopRecipes) stopRecipes();
+        if (stopShopping) stopShopping();
+        if (stopInventory) stopInventory();
+        status("Bitte mit deinem Familienkonto anmelden.");
+      }
+    });
+  } catch(error) {
+    status("Firebase konnte nicht gestartet werden: "+error.message);
+  }
+}
+</script>
+</body>
+</html>
