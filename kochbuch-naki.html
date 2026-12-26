@@ -772,29 +772,196 @@ function showRecipe(id) {
 }
 
 /* Beim Hinzufügen von Rezepten werden Vorratszutaten ausgelassen. */
+/* Vorratsmengen mit den Rezeptmengen vergleichen und Fehlmengen berechnen. */
+
+function parseQuantity(value) {
+  const match = String(value || "")
+    .trim()
+    .match(/^(\d+(?:[.,]\d+)?)/);
+
+  if (!match) return null;
+
+  const number = Number(match[1].replace(",", "."));
+
+  return Number.isFinite(number) ? number : null;
+}
+
+function getUnitInfo(unit) {
+  const u = String(unit || "").toLowerCase().trim();
+
+  const units = {
+    ml: { type: "volume", factor: 1 },
+    milliliter: { type: "volume", factor: 1 },
+    millilitre: { type: "volume", factor: 1 },
+    cl: { type: "volume", factor: 10 },
+    l: { type: "volume", factor: 1000 },
+    liter: { type: "volume", factor: 1000 },
+    litre: { type: "volume", factor: 1000 },
+
+    g: { type: "weight", factor: 1 },
+    gramm: { type: "weight", factor: 1 },
+    kg: { type: "weight", factor: 1000 },
+    mg: { type: "weight", factor: 0.001 },
+
+    stück: { type: "piece", factor: 1 },
+    stueck: { type: "piece", factor: 1 },
+    stk: { type: "piece", factor: 1 },
+    st: { type: "piece", factor: 1 }
+  };
+
+  return units[u] || null;
+}
+
+function formatQuantity(value) {
+  return String(Number(value.toFixed(3))).replace(".", ",");
+}
+
+/*
+  Prüft eine Rezeptzutat gegen den Vorrat.
+
+  Rückgabe:
+  - null: Kein passender Vorrat oder Mengen nicht vergleichbar.
+  - 0: Vorrat reicht vollständig.
+  - Zahl größer 0: Fehlende Menge.
+*/
+function calculateMissingInventoryAmount(ingredient) {
+  const ingredientName = normalizeItemName(ingredient.name);
+
+  const inventoryIndex = inventoryList.findIndex(item =>
+    normalizeItemName(item.name) === ingredientName
+  );
+
+  if (inventoryIndex === -1) return null;
+
+  const inventoryItem = inventoryList[inventoryIndex];
+
+  const requiredAmount = parseQuantity(ingredient.amount);
+  const availableAmount = parseQuantity(inventoryItem.amount);
+
+  const requiredUnit = getUnitInfo(ingredient.unit);
+  const availableUnit = getUnitInfo(inventoryItem.unit);
+
+  // Ohne eindeutig vergleichbare Mengen nichts verändern.
+  if (
+    requiredAmount === null ||
+    availableAmount === null ||
+    !requiredUnit ||
+    !availableUnit ||
+    requiredUnit.type !== availableUnit.type
+  ) {
+    return null;
+  }
+
+  const requiredBase = requiredAmount * requiredUnit.factor;
+  const availableBase = availableAmount * availableUnit.factor;
+
+  // Der Vorrat reicht vollständig.
+  if (availableBase >= requiredBase) {
+    const remainingBase = availableBase - requiredBase;
+
+    if (remainingBase <= 0.000001) {
+      inventoryList.splice(inventoryIndex, 1);
+    } else {
+      const remainingAmount =
+        remainingBase / availableUnit.factor;
+
+      inventoryList[inventoryIndex].amount =
+        formatQuantity(remainingAmount);
+    }
+
+    return 0;
+  }
+
+  // Der Vorrat reicht nicht vollständig.
+  // Der vorhandene Vorrat wird aufgebraucht.
+  const missingBase = requiredBase - availableBase;
+
+  inventoryList.splice(inventoryIndex, 1);
+
+  return Number(
+    (missingBase / requiredUnit.factor).toFixed(3)
+  );
+}
+
 function addSelectedToShoppingList() {
-  const selected=recipes.filter(r=>selectedRecipeIds.has(r.id));
-  if (!selected.length) return;
-  let added=0;
-  let alreadyHave=0;
-  selected.forEach(r=>(r.ingredients||[]).forEach(i=>{
-    if (!i.name||!i.name.trim()) return;
-    if (isInInventory(i.name)) { alreadyHave++;return; }
-    shoppingList.push({id:makeId(),name:i.name,amount:i.amount||"",unit:i.unit||"",source:r.name,checked:false});
-    added++;
-  }));
-  if (!added&&!alreadyHave) { alert("Die ausgewählten Rezepte enthalten noch keine Zutaten.");return; }
+  const selected = recipes.filter(recipe =>
+    selectedRecipeIds.has(recipe.id)
+  );
+
+  if (!selected.length) {
+    alert("Bitte wähle zuerst ein Rezept aus.");
+    return;
+  }
+
+  let added = 0;
+  let fullyCovered = 0;
+  let partiallyCovered = 0;
+  let inventoryChanged = false;
+
+  selected.forEach(recipe => {
+    (recipe.ingredients || []).forEach(ingredient => {
+      if (!ingredient.name || !ingredient.name.trim()) return;
+
+      const inventoryBefore = inventoryList.length;
+
+      const missingAmount =
+        calculateMissingInventoryAmount(ingredient);
+
+      if (missingAmount !== null) {
+        inventoryChanged = true;
+      }
+
+      // Die Zutat ist vollständig im Vorrat vorhanden.
+      if (missingAmount === 0) {
+        fullyCovered++;
+        return;
+      }
+
+      let amount = ingredient.amount || "";
+      const unit = ingredient.unit || "";
+
+      // Nur die tatsächlich fehlende Menge einkaufen.
+      if (missingAmount !== null) {
+        amount = formatQuantity(missingAmount);
+        partiallyCovered++;
+      }
+
+      shoppingList.push({
+        id: makeId(),
+        name: ingredient.name,
+        amount,
+        unit,
+        source: recipe.name,
+        checked: false
+      });
+
+      added++;
+    });
+  });
+
+  if (inventoryChanged) {
+    saveInventory();
+  }
+
   saveShoppingList();
+
   selectedRecipeIds.clear();
+
   renderRecipes();
   showShopping();
-  if (alreadyHave) {
-    alert(`${added} Zutaten wurden zur Einkaufsliste hinzugefügt. ${alreadyHave} Zutaten sind bereits in deinem Vorrat und wurden ausgelassen.`);
-  }
+
+  alert(
+    `${added} Zutaten wurden zur Einkaufsliste hinzugefügt.\n\n` +
+    `${fullyCovered} Zutaten waren vollständig im Vorrat vorhanden.\n` +
+    `${partiallyCovered} Zutaten waren nur teilweise vorhanden.`
+  );
 }
+
 function addCurrentRecipeToShoppingList() {
   if (!currentRecipeId) return;
-  selectedRecipeIds=new Set([currentRecipeId]);
+
+  selectedRecipeIds = new Set([currentRecipeId]);
+
   addSelectedToShoppingList();
 }
 function renderShoppingList() {
